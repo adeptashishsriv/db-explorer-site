@@ -16,6 +16,7 @@ astroadept.com is the official DB Explorer website. It is a software site, not a
 
 - [Home](https://astroadept.com/): features, screenshots, supported databases and FAQ
 - [Blog](https://astroadept.com/blog/): articles on databases and SQL
+- [How to Query DynamoDB with PartiQL from a Free Desktop Client](https://astroadept.com/blog/query-dynamodb-with-partiql.html): connection steps, PartiQL examples and avoiding full table scans
 - [Why DB Explorer?](https://astroadept.com/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6): the reasons for using one client across databases
 - [Privacy policy](https://astroadept.com/privacy-policy.html)
 

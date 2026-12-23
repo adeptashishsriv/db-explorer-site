@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Query DynamoDB with PartiQL from a Free Desktop Client</title>
+  <meta name="description" content="Connect a free desktop client to Amazon DynamoDB, run PartiQL queries, and avoid accidental full table scans. Includes copy-ready examples.">
+  <meta name="author" content="Ashish Srivastava">
+  <link rel="canonical" href="https://astroadept.com/blog/query-dynamodb-with-partiql.html">
+  <meta property="og:title" content="How to Query DynamoDB with PartiQL from a Free Desktop Client">
+  <meta property="og:description" content="Connect a free desktop client to Amazon DynamoDB, run PartiQL queries, and avoid accidental full table scans. Includes copy-ready examples.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://astroadept.com/blog/query-dynamodb-with-partiql.html">
+  <meta property="og:image" content="https://astroadept.com/images/app-screen-shot.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to Query DynamoDB with PartiQL from a Free Desktop Client",
+      "description": "Connect a free desktop client to Amazon DynamoDB, run PartiQL queries, and avoid accidental full table scans. Includes copy-ready examples.",
+      "url": "https://astroadept.com/blog/query-dynamodb-with-partiql.html",
+      "mainEntityOfPage": "https://astroadept.com/blog/query-dynamodb-with-partiql.html",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "en",
+      "image": "https://astroadept.com/images/app-screen-shot.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Ashish Srivastava"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://astroadept.com/#organization",
+        "name": "Astro Adept AI Labs",
+        "url": "https://astroadept.com/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Amazon DynamoDB"
+        },
+        {
+          "@type": "Thing",
+          "name": "PartiQL"
+        }
+      ],
+      "mentions": {
+        "@id": "https://astroadept.com/#software"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I use SQL with DynamoDB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, through PartiQL, a SQL-compatible language that DynamoDB supports for reading and changing items. It covers SELECT, INSERT, UPDATE and DELETE, but not joins, GROUP BY or a LIMIT clause."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a free GUI for DynamoDB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, several. AWS offers NoSQL Workbench at no cost, and DB Explorer is a free client that handles DynamoDB alongside PostgreSQL, MySQL, Oracle, SQL Server and SQLite."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a PartiQL SELECT cost the same as a Query or a Scan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the WHERE clause. With an equality or IN condition on the partition key, DynamoDB reads only items with that key. Without one, it can scan the whole table, and you pay for everything it reads."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="icon" type="image/png" href="../images/astro-adept-ai-labs.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="nav-logo-img"> Astro Adept AI Labs
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="../index.html">← Home</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download DB Explorer</a></li>
+        <li class="theme-switcher">
+          <button class="theme-btn" id="themeToggle" aria-label="Change theme" title="Change theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <div class="theme-dropdown" id="themeDropdown">
+            <button class="theme-option" data-theme="midnight"><span class="theme-swatch" style="background:#3b82f6"></span>Midnight</button>
+            <button class="theme-option" data-theme="ocean"><span class="theme-swatch" style="background:#0ea5e9"></span>Ocean Blue</button>
+            <button class="theme-option" data-theme="forest"><span class="theme-swatch" style="background:#22c55e"></span>Forest Green</button>
+            <button class="theme-option" data-theme="sunset"><span class="theme-swatch" style="background:#a855f7"></span>Sunset Purple</button>
+            <button class="theme-option" data-theme="rose"><span class="theme-swatch" style="background:#f43f5e"></span>Cherry Rose</button>
+            <button class="theme-option" data-theme="light"><span class="theme-swatch" style="background:#f8fafc; border:1px solid #cbd5e1"></span>Light</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+   <!-- Main content -->
+   <main style="padding-top: calc(var(--navbar-h, 72px) + 48px); padding-bottom: 80px;">
+     <div class="blog-post-container" id="blogPostContainer">
+<article>
+<header class="blog-post-header">
+  <h1 class="blog-post-title">How to Query DynamoDB with PartiQL from a Free Desktop Client</h1>
+  <div class="blog-post-meta">
+    <span class="blog-author blog-post-byline">Ashish Srivastava</span>
+    <time datetime="2026-12-22">December 22, 2026</time>
+    <span>4 min read</span>
+  </div>
+</header>
+<div class="blog-post-content">
+<p><strong>To query DynamoDB from your desktop, connect a client that supports PartiQL and write a <code>SELECT</code> with the partition key in the <code>WHERE</code> clause.</strong> This guide shows how to do that in DB Explorer, a free desktop database client, with examples you can adapt to your own tables.</p>
+
+<h2>What is PartiQL?</h2>
+<p>PartiQL is a SQL-compatible query language. DynamoDB has supported it since November 2020, so you can write statements that look like SQL instead of building key condition expressions. The table underneath is still DynamoDB, though: how you filter decides how much data is read, and what the query costs.</p>
+
+<h2>Connect DB Explorer to DynamoDB</h2>
+<ol>
+<li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer">Download DB Explorer</a>. It runs on Windows, macOS and Linux and needs Java 17 or newer.</li>
+<li>Set up AWS credentials on your computer, either with <code>aws configure</code> or with the standard AWS environment variables. DB Explorer uses those credentials.</li>
+<li>In DB Explorer, click <strong>+</strong> to add a connection and choose DynamoDB as the database type.</li>
+<li>Open a query tab, type a statement and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run it.</li>
+</ol>
+<p>Use an IAM identity with only the permissions you need. For browsing production data, read-only is safest.</p>
+
+<h2>PartiQL examples</h2>
+<p>These examples use an <code>Orders</code> table with <code>CustomerId</code> as the partition key and <code>OrderDate</code> as the sort key. Table names go in double quotes and text values in single quotes.</p>
+
+<h3>Get all orders for one customer</h3>
+<pre><code>SELECT * FROM "Orders"
+WHERE CustomerId = 'C-1001'</code></pre>
+
+<h3>Narrow the results by sort key</h3>
+<pre><code>SELECT OrderDate, OrderTotal FROM "Orders"
+WHERE CustomerId = 'C-1001'
+  AND OrderDate BETWEEN '2026-01-01' AND '2026-03-31'
+ORDER BY OrderDate DESC</code></pre>
+
+<h3>Look up several customers at once</h3>
+<pre><code>SELECT * FROM "Orders"
+WHERE CustomerId IN ['C-1001', 'C-1002']</code></pre>
+<p>Note the square brackets: DynamoDB's own examples write <code>IN</code> lists this way.</p>
+
+<h3>Query a secondary index</h3>
+<p>Put the table name and the index name each in double quotes. Here, <code>StatusIndex</code> has <code>OrderStatus</code> as its partition key.</p>
+<pre><code>SELECT * FROM "Orders"."StatusIndex"
+WHERE OrderStatus = 'PENDING'</code></pre>
+
+<h3>Update one item</h3>
+<p>Updates and deletes work on one item at a time, so include the full primary key.</p>
+<pre><code>UPDATE "Orders"
+SET OrderStatus = 'SHIPPED'
+WHERE CustomerId = 'C-1001' AND OrderDate = '2026-02-14'</code></pre>
+
+<h2>How to avoid a full table scan</h2>
+<p>This query looks harmless, but it can read every item in the table:</p>
+<pre><code>SELECT * FROM "Orders"
+WHERE OrderTotal &gt; 500</code></pre>
+<p><code>OrderTotal</code> isn't the partition key, so DynamoDB has to check each item. On a large table that is slow, and it uses read capacity you pay for. To stay safe:</p>
+<ul>
+<li><strong>Always filter on the partition key</strong> with <code>=</code> or <code>IN</code>. Other conditions, such as <code>&gt;</code> or <code>begins_with</code>, don't count for the partition key.</li>
+<li><strong>Add a secondary index</strong> if you often search by another attribute.</li>
+<li><strong>Block scans with IAM.</strong> This policy statement stops PartiQL <code>SELECT</code>s that would scan the whole table:</li>
+</ul>
+<pre><code>{
+  "Effect": "Deny",
+  "Action": "dynamodb:PartiQLSelect",
+  "Resource": "arn:aws:dynamodb:us-west-2:123456789012:table/Orders",
+  "Condition": {
+    "Bool": { "dynamodb:FullTableScan": "true" }
+  }
+}</code></pre>
+<p>AWS explains the rules in its <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ql-reference.select.html" target="_blank" rel="noopener noreferrer">PartiQL SELECT reference</a>.</p>
+
+<h2>What PartiQL can't do in DynamoDB</h2>
+<ul>
+<li>Join tables</li>
+<li>Group or total rows with <code>GROUP BY</code> or <code>SUM</code></li>
+<li>Limit rows with a <code>LIMIT</code> clause</li>
+<li>Sort by an attribute that isn't part of the key</li>
+</ul>
+<p>For reports like these, export the results to CSV from DB Explorer's result grid and work on them in a spreadsheet or a SQL database.</p>
+
+<h2>DB Explorer or NoSQL Workbench?</h2>
+<p>Both are free, and they suit different jobs.</p>
+<ul>
+<li><strong>Choose NoSQL Workbench</strong>, made by AWS, if you're designing DynamoDB data models or want it to generate SDK code.</li>
+<li><strong>Choose DB Explorer</strong> if DynamoDB is one of several databases you use. PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB sit side by side in one application, each query tab with its own connection.</li>
+</ul>
+
+<h2>Common questions</h2>
+<h3>Can I use SQL with DynamoDB?</h3>
+<p>Yes, through PartiQL, a SQL-compatible language that DynamoDB supports for reading and changing items. It covers SELECT, INSERT, UPDATE and DELETE, but not joins, GROUP BY or a LIMIT clause.</p>
+<h3>Is there a free GUI for DynamoDB?</h3>
+<p>Yes, several. AWS offers NoSQL Workbench at no cost, and DB Explorer is a free client that handles DynamoDB alongside PostgreSQL, MySQL, Oracle, SQL Server and SQLite.</p>
+<h3>Does a PartiQL SELECT cost the same as a Query or a Scan?</h3>
+<p>It depends on the WHERE clause. With an equality or IN condition on the partition key, DynamoDB reads only items with that key. Without one, it can scan the whole table, and you pay for everything it reads.</p>
+
+<h2>Try it on your own table</h2>
+<p><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer">Download DB Explorer for free</a>, connect to DynamoDB and start with a query on a single partition key. You can also <a href="../index.html#features">see all the features</a>.</p>
+</div>
+</article>
+     </div>
+   </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="footer-logo-img"> Astro Adept AI Labs</span>
+        <p>© 2026 Astro Adept AI Labs. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://sourceforge.net/projects/db-explorer">SourceForge</a>
+        <a href="mailto:ashish@astroadept.com">Contact</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Inline JS: navbar, mobile menu, theme switcher ===== -->
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    // Theme switcher
+    var themeBtn = document.getElementById('themeToggle');
+    var themeDropdown = document.getElementById('themeDropdown');
+
+    themeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      themeDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function() {
+      themeDropdown.classList.remove('open');
+    });
+
+    themeDropdown.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+
+    document.querySelectorAll('.theme-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var theme = btn.dataset.theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('db-explorer-theme', theme);
+        themeDropdown.classList.remove('open');
+        document.querySelectorAll('.theme-option').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+
+    // Load saved theme on page load
+    (function() {
+      var saved = localStorage.getItem('db-explorer-theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+        var active = document.querySelector('.theme-option[data-theme="' + saved + '"]');
+        if (active) active.classList.add('active');
+      } else {
+        var def = document.querySelector('.theme-option[data-theme="midnight"]');
+        if (def) def.classList.add('active');
+      }
+    })();
+  </script>
+
+</body>
+</html>
