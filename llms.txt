@@ -7,7 +7,7 @@ astroadept.com is the official DB Explorer website. It is a software site, not a
 - Price: free
 - License: open source; source code available on request from ashish@astroadept.com
 - Platforms: Windows, macOS, Linux
-- Requirements: Java 17 or newer; a Windows 64-bit download with a bundled Java runtime is available
+- Requirements: none on Windows 64-bit (Java is included in the Windows download); Java 17 or newer on macOS and Linux
 - Databases: PostgreSQL, MySQL, Oracle, SQL Server, SQLite, Amazon DynamoDB, and any JDBC-compatible database via custom drivers
 - AI providers: OpenAI, Claude, Gemini, DeepSeek, or a custom provider
 - Main features: multi-tab SQL editor, schema explorer, ER diagrams (PNG and Mermaid export), schema comparison with SQL sync scripts, execution plans, health dashboard, data export
@@ -22,5 +22,6 @@ astroadept.com is the official DB Explorer website. It is a software site, not a
 
 ## Downloads
 
-- [Download the latest version](https://sourceforge.net/projects/db-explorer/files/latest/download)
+- [Windows 64-bit, Java included](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2-with-jvm-win64.zip/download)
+- [macOS, Linux or any system with Java 17+](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2.zip/download)
 - [SourceForge project](https://sourceforge.net/projects/db-explorer/)

@@ -59,7 +59,7 @@
       "operatingSystem": "Windows, macOS, Linux",
       "softwareVersion": "3.3.2",
       "dateModified": "2026-12-05",
-      "softwareRequirements": "Java 17 or newer",
+      "softwareRequirements": "Windows 64-bit: none, Java is included. macOS and Linux: Java 17 or newer",
       "downloadUrl": "https://sourceforge.net/projects/db-explorer/files/latest/download",
       "image": "https://astroadept.com/images/db-explorer-logo.png",
       "screenshot": [
@@ -134,7 +134,7 @@
           "name": "Does DB Explorer need Java?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "DB Explorer runs on Java 17 or newer (JDK 21 recommended). You can get Java from Eclipse Temurin. A Windows 64-bit download that bundles a Java runtime is also available on SourceForge."
+            "text": "On Windows 64-bit, no: the Windows download includes Java. On macOS and Linux, DB Explorer needs Java 17 or newer (JDK 21 recommended), which you can get from Eclipse Temurin."
           }
         },
         {
@@ -200,7 +200,7 @@
         <li><a href="#release-notes">What's New</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="blog/index.html">Blog</a></li>
-        <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download</a></li>
+        <li><a href="#download" class="btn btn-nav">Download</a></li>
         <li class="theme-switcher">
           <button class="theme-btn" id="themeToggle" aria-label="Change theme" title="Change theme">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -248,12 +248,16 @@
         schemas visually, and monitor health — all from one clean interface.
       </p>
       <div class="hero-actions">
-        <a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Now
+        <a href="https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2-with-jvm-win64.zip/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" data-dl="windows">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download for Windows
+        </a>
+        <a href="https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2.zip/download" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg" data-dl="other">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download for macOS or Linux
         </a>
       </div>
-      <p class="hero-note">Requires Java 17+. Works on Windows, macOS, and Linux.</p>
+      <p class="hero-note">Windows 64-bit: Java included, nothing else to install (77.8 MB). macOS and Linux: needs Java 17+ (46.5 MB).</p>
     </div>
   </section>
 
@@ -554,7 +558,7 @@
         </div>
         <div class="faq-item">
           <h3>Does DB Explorer need Java?</h3>
-          <p>DB Explorer runs on Java 17 or newer (JDK 21 recommended). You can get Java from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a>. A Windows 64-bit download that bundles a Java runtime is also available on SourceForge.</p>
+          <p>On Windows 64-bit, no: the Windows download includes Java. On macOS and Linux, DB Explorer needs Java 17 or newer (JDK 21 recommended), which you can get from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a>.</p>
         </div>
         <div class="faq-item">
           <h3>How does the AI SQL generator work?</h3>
@@ -581,17 +585,25 @@
     <div class="container">
       <div class="download-card">
         <h2>Ready to try it?</h2>
-        <p>Download the JAR, double-click, and connect to your first database in under a minute.</p>
+        <p>Free, no sign-up and no installer. Download it, unzip it and connect to your first database.</p>
         <div class="download-actions">
-          <a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download from SourceForge
+          <a href="https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2-with-jvm-win64.zip/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" data-dl="windows">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows
+          </a>
+          <a href="https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2.zip/download" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg" data-dl="other">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for macOS or Linux
           </a>
         </div>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 32px;">
+          On macOS or Linux, get Java from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a>, then run <code>java -jar db-explorer-3.3.2.jar</code>.
+          Already have Java on Windows? The <a href="https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2.zip/download" target="_blank" rel="noopener noreferrer">smaller download</a> works there too.
+        </p>
         <div class="download-info">
           <div class="info-item">
             <strong>Requirements</strong>
-            <span>Java 17+</span>
+            <span>Windows 64-bit: none<br>macOS, Linux: Java 17+</span>
           </div>
           <div class="info-item">
             <strong>Platforms</strong>
@@ -657,6 +669,16 @@
         }
       });
     });
+
+    // Put the right download first on macOS and Linux (Windows is first by default)
+    if (/Mac|Linux|X11/.test(navigator.userAgent) && !/Windows|Android|iPhone|iPad/.test(navigator.userAgent)) {
+      document.querySelectorAll('[data-dl="other"]').forEach(other => {
+        const win = other.parentNode.querySelector('[data-dl="windows"]');
+        other.classList.replace('btn-secondary', 'btn-primary');
+        win.classList.replace('btn-primary', 'btn-secondary');
+        other.parentNode.insertBefore(other, win);
+      });
+    }
 
     // Animate on scroll
     const observer = new IntersectionObserver((entries) => {
