@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog — Astro Adept AI Labs</title>
   <meta name="description" content="Articles, tips, and updates from Astro Adept AI Labs on databases, SQL, and developer tooling.">
+  <link rel="canonical" href="https://astroadept.com/blog/">
+  <meta property="og:title" content="Blog — Astro Adept AI Labs">
+  <meta property="og:description" content="Articles, tips, and updates from Astro Adept AI Labs on databases, SQL, and developer tooling.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://astroadept.com/blog/">
+  <meta property="og:image" content="https://astroadept.com/images/app-screen-shot.jpg">
+  <meta property="og:image:width" content="1918">
+  <meta property="og:image:height" content="1006">
+  <meta property="og:site_name" content="DB Explorer">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../images/astro-adept-ai-labs.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,7 +208,15 @@
        </div>
 
        <!-- Post grid -->
-       <div class="blog-grid" id="blogGrid"></div>
+       <div class="blog-grid" id="blogGrid">
+        <!-- Fallback for crawlers that do not run JavaScript; replaced when posts load. -->
+        <article class="blog-card">
+          <div>
+            <h2 class="blog-card-title"><a href="post.html?slug=DVGKtOvVBOlQaMG9xZd6">Why DB Explorer?</a></h2>
+            <p class="blog-card-excerpt">Why one free client for PostgreSQL, MySQL, SQL Server, Oracle, SQLite and DynamoDB, with AI that knows your schema, replaces a separate tool for each database.</p>
+          </div>
+        </article>
+      </div>
 
        <!-- Empty state (hidden by default) -->
        <div class="blog-empty" id="blogEmpty" hidden>

@@ -354,6 +354,29 @@
           document.title = post.title + ' — Astro Adept AI Labs Blog';
         }
 
+        // Per-post canonical, description and Article structured data
+        const postUrl = 'https://astroadept.com/blog/post.html?slug=' + encodeURIComponent(post.id);
+        const canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        canonical.href = postUrl;
+        document.head.appendChild(canonical);
+        if (post.excerpt) {
+          document.querySelector('meta[name="description"]').content = post.excerpt;
+        }
+        const ld = document.createElement('script');
+        ld.type = 'application/ld+json';
+        ld.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.excerpt || undefined,
+          datePublished: post.date,
+          author: { '@type': 'Person', name: post.authorName },
+          publisher: { '@type': 'Organization', name: 'Astro Adept AI Labs', url: 'https://astroadept.com/' },
+          mainEntityOfPage: postUrl
+        });
+        document.head.appendChild(ld);
+
         // 3. Fetch all posts ordered by date desc to find adjacent posts
         let prevPost = null; // older (index + 1 in desc array)
         let nextPost = null; // newer (index - 1 in desc array)

@@ -3,55 +3,177 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
-  <!-- SEO and Structured Data Snippet for DB Explorer -->
-  <!-- Title and Meta Tags -->
-  <title>DB Explorer - Free Database Query Tool & Explorer for PostgreSQL, MySQL, Oracle, SQL Server</title>
-  <meta name="description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB. Schema diagrams, health monitoring, query editor.">
-  <meta name="keywords" content="database tool, SQL editor, PostgreSQL, MySQL, Oracle, SQL Server, database explorer, SQL generator, AI SQL, schema diagram, database management">
+  <title>DB Explorer: Free SQL Client for PostgreSQL, MySQL, Oracle, SQL Server and DynamoDB</title>
+  <meta name="description" content="DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard.">
   <meta name="author" content="Astro Adept AI Labs">
-
-  <!-- Open Graph / Social Media -->
-  <meta property="og:title" content="DB Explorer - Free Database Query Tool & Explorer">
-  <meta property="og:description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB.">
+  <link rel="canonical" href="https://astroadept.com/">
+  <meta property="og:title" content="DB Explorer: Free SQL Client for PostgreSQL, MySQL, Oracle, SQL Server and DynamoDB">
+  <meta property="og:description" content="DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://db-explorer.astroadeptai.com">
-  <meta property="og:image" content="https://db-explorer.astroadeptai.com/images/db-explorer-logo.png">
+  <meta property="og:url" content="https://astroadept.com/">
+  <meta property="og:image" content="https://astroadept.com/images/app-screen-shot.jpg">
+  <meta property="og:image:width" content="1918">
+  <meta property="og:image:height" content="1006">
   <meta property="og:site_name" content="DB Explorer">
-
-  <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DB Explorer - Free Database Query Tool & Explorer">
-  <meta name="twitter:description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB.">
-  <meta name="twitter:image" content="https://db-explorer.astroadeptai.com/images/db-explorer-logo.png">
 
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://db-explorer.astroadeptai.com">
-
-  <!-- Structured Data (JSON-LD) -->
+  <!-- Structured data. Keep the FAQ entries identical to the visible FAQ section. -->
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "DB Explorer",
-  "description": "Free cross-platform database query tool with AI SQL generation, schema diagrams, and health monitoring",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Windows, macOS, Linux",
-  "softwareVersion": "3.3.2",
-  "datePublished": "2026-12-22",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "Astro Adept AI Labs"
-  },
-  "screenshot": "https://db-explorer.astroadeptai.com/images/app-screen-shot.jpg",
-  "downloadUrl": "https://sourceforge.net/projects/db-explorer/files/latest/download"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://astroadept.com/#organization",
+      "name": "Astro Adept AI Labs",
+      "url": "https://astroadept.com/",
+      "logo": "https://astroadept.com/images/astro-adept-ai-labs.png",
+      "description": "Software maker behind the DB Explorer database client.",
+      "email": "ashish@astroadept.com",
+      "founder": {
+        "@type": "Person",
+        "name": "Ashish Srivastava"
+      },
+      "sameAs": [
+        "https://github.com/adeptashishsriv"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://astroadept.com/#website",
+      "url": "https://astroadept.com/",
+      "name": "DB Explorer",
+      "publisher": {
+        "@id": "https://astroadept.com/#organization"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://astroadept.com/#software",
+      "name": "DB Explorer",
+      "alternateName": "DB Explorer by Astro Adept AI Labs",
+      "url": "https://astroadept.com/",
+      "description": "DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "3.3.2",
+      "dateModified": "2026-12-05",
+      "softwareRequirements": "Java 17 or newer",
+      "downloadUrl": "https://sourceforge.net/projects/db-explorer/files/latest/download",
+      "image": "https://astroadept.com/images/db-explorer-logo.png",
+      "screenshot": [
+        "https://astroadept.com/images/app-screen-shot.jpg",
+        "https://astroadept.com/images/schema-screenshot.jpg",
+        "https://astroadept.com/images/ai-setup.jpg"
+      ],
+      "featureList": [
+        "AI SQL generation with OpenAI, Claude, Gemini and DeepSeek",
+        "PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB support",
+        "Custom JDBC drivers",
+        "ER diagrams with PNG and Mermaid export",
+        "Schema comparison with SQL sync scripts",
+        "Execution plans",
+        "Live database health dashboard",
+        "CSV, INSERT, UPDATE and DDL export"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://astroadept.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://astroadept.com/#organization"
+      },
+      "sameAs": [
+        "https://sourceforge.net/projects/db-explorer/",
+        "https://www.producthunt.com/p/sourceforge/db-explorer"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://astroadept.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is DB Explorer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DB Explorer is a free desktop database client made by Astro Adept AI Labs. It lets developers, DBAs and data analysts write and run SQL, browse schemas, draw ER diagrams, compare schemas and monitor database health from one application on Windows, macOS and Linux."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is DB Explorer free and open source?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. DB Explorer is free to download and use, with no subscription. It is open source, and the source code is available on request: email ashish@astroadept.com."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which databases does DB Explorer support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PostgreSQL, MySQL, Oracle, SQL Server, SQLite and Amazon DynamoDB, plus any JDBC-compatible database through a custom driver. Drivers for PostgreSQL, MySQL, SQL Server and SQLite are included. Oracle needs its JDBC driver added to the drivers folder, and DynamoDB uses your AWS credentials."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I query DynamoDB from a desktop GUI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. DB Explorer connects to Amazon DynamoDB alongside relational databases, so you can work with DynamoDB tables and SQL databases in the same application."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does DB Explorer need Java?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DB Explorer runs on Java 17 or newer (JDK 21 recommended). You can get Java from Eclipse Temurin. A Windows 64-bit download that bundles a Java runtime is also available on SourceForge."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the AI SQL generator work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You describe the query you want in plain English, and DB Explorer uses your database schema as context to generate SQL with your real table and column names. You choose the AI provider: OpenAI, Claude, Gemini, DeepSeek or a custom one, using your own API key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is DB Explorer different from DBeaver?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DBeaver is a larger, longer-established database tool. DB Explorer is a lighter single-JAR client that puts AI SQL generation, DynamoDB access, ER diagrams, schema comparison and a live health dashboard in one free application."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are my connection passwords stored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Connection passwords are encrypted at rest on your own computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Astro Adept an astrology site?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Astro Adept AI Labs is a software maker, and astroadept.com is the official website of DB Explorer."
+          }
+        }
+      ]
+    }
+  ]
 }
-</script>
+  </script>
 
   <link rel="icon" type="image/png" href="images/db-explorer-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +198,7 @@
         <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#databases">Databases</a></li>
         <li><a href="#release-notes">What's New</a></li>
+        <li><a href="#faq">FAQ</a></li>
         <li><a href="blog/index.html">Blog</a></li>
         <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download</a></li>
         <li class="theme-switcher">
@@ -120,8 +243,9 @@
       <img src="images/db-explorer-logo.png" alt="DB Explorer Logo" class="hero-logo">
       <h1>The database tool<br>you'll actually enjoy using</h1>
       <p class="hero-subtitle">
-        Connect to any database, write SQL with AI assistance, explore schemas visually,
-        and monitor health — all from one clean interface.
+        DB Explorer is a free, open source desktop SQL client from Astro Adept AI Labs. Connect to PostgreSQL,
+        MySQL, Oracle, SQL Server, SQLite and DynamoDB, write SQL with AI assistance, explore
+        schemas visually, and monitor health — all from one clean interface.
       </p>
       <div class="hero-actions">
         <a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
@@ -388,22 +512,16 @@
         <div class="release-col">
           <h3>✨ New</h3>
           <ul>
-            <li>Export schema diagrams as PNG or Mermaid markup</li>
-            <li>PK / FK icons on columns in the schema tree</li>
-            <li>Independent query tabs — run queries in parallel</li>
-            <li>Ctrl+/ to comment/uncomment SQL lines</li>
-            <li>Connection name shown on Health Dashboard</li>
+            <li>Schema comparison tool: compare tables, columns, indexes and constraints side by side</li>
+            <li>Generate SQL sync scripts for PostgreSQL, MySQL, SQL Server and Oracle</li>
+            <li>Query tabs are restored and reconnect automatically on restart</li>
           </ul>
         </div>
         <div class="release-col">
-          <h3>🔧 Fixed</h3>
+          <h3>🔧 Improved</h3>
           <ul>
-            <li>Health dashboard refreshes on connection switch</li>
-            <li>Azure SQL sessions show accurate status</li>
-            <li>AI Assistant layout no longer overlaps</li>
-            <li>Schema diagram stays within main window</li>
-            <li>Fixed PostgreSQL "transaction aborted" errors</li>
-            <li>Fixed "portal does not exist" errors across tabs</li>
+            <li>CSV export uses the exact SQL that produced the displayed results</li>
+            <li>AI assistant is bound to the connected database's schema</li>
           </ul>
         </div>
       </div>
@@ -419,36 +537,40 @@
       </div>
       <div class="faq-grid">
         <div class="faq-item">
-          <h3>Is DB Explorer really free?</h3>
-          <p>Yes, DB Explorer is completely free and open source. There are no hidden costs, subscriptions, or premium features.</p>
+          <h3>What is DB Explorer?</h3>
+          <p>DB Explorer is a free desktop database client made by Astro Adept AI Labs. It lets developers, DBAs and data analysts write and run SQL, browse schemas, draw ER diagrams, compare schemas and monitor database health from one application on Windows, macOS and Linux.</p>
         </div>
         <div class="faq-item">
-          <h3>What are the Java requirements?</h3>
-          <p>DB Explorer requires Java 17 or higher. You can download Java from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a> or use your system's package manager.</p>
+          <h3>Is DB Explorer free and open source?</h3>
+          <p>Yes. DB Explorer is free to download and use, with no subscription. It is open source, and the source code is available on request: email <a href="mailto:ashish@astroadept.com">ashish@astroadept.com</a>.</p>
         </div>
         <div class="faq-item">
-          <h3>Which databases are supported?</h3>
-          <p>DB Explorer supports PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB, and any database with a JDBC driver. You can load custom JDBC drivers for other databases.</p>
+          <h3>Which databases does DB Explorer support?</h3>
+          <p>PostgreSQL, MySQL, Oracle, SQL Server, SQLite and Amazon DynamoDB, plus any JDBC-compatible database through a custom driver. Drivers for PostgreSQL, MySQL, SQL Server and SQLite are included. Oracle needs its JDBC driver added to the drivers folder, and DynamoDB uses your AWS credentials.</p>
         </div>
         <div class="faq-item">
-          <h3>What data is sent to AI providers?</h3>
-          <p>When using AI SQL generation, only your schema information (table names, column names, data types) and your natural language query are sent to the configured AI provider (OpenAI, Claude, DeepSeek, or Gemini). Your actual database data is never sent.</p>
+          <h3>Can I query DynamoDB from a desktop GUI?</h3>
+          <p>Yes. DB Explorer connects to Amazon DynamoDB alongside relational databases, so you can work with DynamoDB tables and SQL databases in the same application.</p>
         </div>
         <div class="faq-item">
-          <h3>How does DB Explorer differ from DBeaver?</h3>
-          <p>While both are database tools, DB Explorer focuses on:
-            <ul>
-              <li>Built-in AI SQL generation with multiple provider support</li>
-              <li>Interactive schema diagrams with export options</li>
-              <li>Real-time health dashboard with monitoring</li>
-              <li>Modern, themeable interface with 13 color themes</li>
-              <li>Simplified connection management with encrypted credentials</li>
-            </ul>
-          </p>
+          <h3>Does DB Explorer need Java?</h3>
+          <p>DB Explorer runs on Java 17 or newer (JDK 21 recommended). You can get Java from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a>. A Windows 64-bit download that bundles a Java runtime is also available on SourceForge.</p>
         </div>
         <div class="faq-item">
-          <h3>Is my connection data secure?</h3>
-          <p>Yes, connection passwords are encrypted at rest using AES-256. Your credentials are stored locally and never transmitted to our servers.</p>
+          <h3>How does the AI SQL generator work?</h3>
+          <p>You describe the query you want in plain English, and DB Explorer uses your database schema as context to generate SQL with your real table and column names. You choose the AI provider: OpenAI, Claude, Gemini, DeepSeek or a custom one, using your own API key.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How is DB Explorer different from DBeaver?</h3>
+          <p>DBeaver is a larger, longer-established database tool. DB Explorer is a lighter single-JAR client that puts AI SQL generation, DynamoDB access, ER diagrams, schema comparison and a live health dashboard in one free application.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How are my connection passwords stored?</h3>
+          <p>Connection passwords are encrypted at rest on your own computer.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is Astro Adept an astrology site?</h3>
+          <p>No. Astro Adept AI Labs is a software maker, and astroadept.com is the official website of DB Explorer.</p>
         </div>
       </div>
     </div>

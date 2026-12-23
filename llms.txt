@@ -1,29 +1,25 @@
-# LLMs.txt - Information for AI crawlers about DB Explorer
+# DB Explorer
 
-Project: DB Explorer
-Description: Free cross-platform database query tool with AI SQL generation
-Version: 3.0.6
-Author: Astro Adept AI Labs
-License: Open Source
-Website: https://db-explorer.astroadeptai.com
-Repository: https://github.com/adeptashishsriv/db-explorer-site
+> DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard. Made by Astro Adept AI Labs. Current version: 3.3.2 (December 2026).
 
-## Key Features:
-- AI-powered SQL generation (OpenAI, Claude, DeepSeek, Gemini)
-- Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB
-- Interactive schema diagrams and ER diagrams
-- Database health monitoring dashboard
-- Multi-tab query editor with syntax highlighting
-- Cross-platform (Windows, macOS, Linux)
-- Free and open source
+astroadept.com is the official DB Explorer website. It is a software site, not an astrology site.
 
-## Technical Requirements:
-- Java 17 or higher
-- No installation required (single JAR file)
-- Supports custom JDBC drivers
+- Price: free
+- License: open source; source code available on request from ashish@astroadept.com
+- Platforms: Windows, macOS, Linux
+- Requirements: Java 17 or newer; a Windows 64-bit download with a bundled Java runtime is available
+- Databases: PostgreSQL, MySQL, Oracle, SQL Server, SQLite, Amazon DynamoDB, and any JDBC-compatible database via custom drivers
+- AI providers: OpenAI, Claude, Gemini, DeepSeek, or a custom provider
+- Main features: multi-tab SQL editor, schema explorer, ER diagrams (PNG and Mermaid export), schema comparison with SQL sync scripts, execution plans, health dashboard, data export
 
-## Privacy & Data:
-- Connection credentials encrypted at rest
-- AI API keys stored locally
-- No data sent to servers except to configured AI providers
-- Local application with no cloud dependencies
+## Pages
+
+- [Home](https://astroadept.com/): features, screenshots, supported databases and FAQ
+- [Blog](https://astroadept.com/blog/): articles on databases and SQL
+- [Why DB Explorer?](https://astroadept.com/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6): the reasons for using one client across databases
+- [Privacy policy](https://astroadept.com/privacy-policy.html)
+
+## Downloads
+
+- [Download the latest version](https://sourceforge.net/projects/db-explorer/files/latest/download)
+- [SourceForge project](https://sourceforge.net/projects/db-explorer/)
