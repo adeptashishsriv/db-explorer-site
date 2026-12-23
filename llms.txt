@@ -5,7 +5,7 @@
 astroadept.com is the official DB Explorer website. It is a software site, not an astrology site.
 
 - Price: free
-- License: open source; source code available on request from ashish@astroadept.com
+- License: open source (Apache License 2.0); source code available on request from ashish@astroadept.com
 - Platforms: Windows, macOS, Linux
 - Requirements: none on Windows 64-bit (Java is included in the Windows download); Java 17 or newer on macOS and Linux
 - Databases: PostgreSQL, MySQL, Oracle, SQL Server, SQLite, Amazon DynamoDB, and any JDBC-compatible database via custom drivers

@@ -143,7 +143,7 @@
 <ol>
 <li><a href="../index.html#download">Download DB Explorer</a>. The Windows version includes Java; on macOS and Linux you need Java 17 or newer.</li>
 <li>Set up AWS credentials on your computer, either with <code>aws configure</code> or with the standard AWS environment variables. DB Explorer uses those credentials.</li>
-<li>In DB Explorer, click <strong>+</strong> to add a connection and choose DynamoDB as the database type.</li>
+<li>In DB Explorer, click <strong>+</strong> to add a connection and choose DynamoDB as the database type. Enter your AWS region, and leave the access key fields blank to use the credentials from step 2.</li>
 <li>Open a query tab, type a statement and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run it.</li>
 </ol>
 <p>Use an IAM identity with only the permissions you need. For browsing production data, read-only is safest.</p>
@@ -204,7 +204,7 @@ WHERE OrderTotal &gt; 500</code></pre>
 <li>Limit rows with a <code>LIMIT</code> clause</li>
 <li>Sort by an attribute that isn't part of the key</li>
 </ul>
-<p>For reports like these, export the results to CSV from DB Explorer's result grid and work on them in a spreadsheet or a SQL database.</p>
+<p>For small reports, copy the results from DB Explorer's grid with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> and paste them into a spreadsheet. DB Explorer shows the first page of results for each DynamoDB query, so use an AWS export for large tables.</p>
 
 <h2>DB Explorer or NoSQL Workbench?</h2>
 <p>Both are free, and they suit different jobs.</p>
