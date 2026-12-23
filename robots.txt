@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /blog/
+Allow: /images/
+
+Disallow: /blog/js/
+Disallow: /blog/tests/
+
+# Sitemap location
+Sitemap: https://db-explorer.astroadeptai.com/sitemap.xml

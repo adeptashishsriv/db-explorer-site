@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DB Explorer — Free Database Query Tool & Explorer</title>
+  <meta name="description" content="A free, cross-platform database query tool. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, DynamoDB and more. AI-powered SQL generation, schema diagrams, health dashboard.">
+  <link rel="icon" type="image/png" href="images/db-explorer-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#" class="nav-logo">
+        <img src="images/db-explorer-logo.png" alt="DB Explorer" class="nav-logo-img"> DB Explorer
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#databases">Databases</a></li>
+        <li><a href="#release-notes">What's New</a></li>
+        <li><a href="blog/index.html">Blog</a></li>
+        <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download</a></li>
+        <li class="theme-switcher">
+          <button class="theme-btn" id="themeToggle" aria-label="Change theme" title="Change theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <div class="theme-dropdown" id="themeDropdown">
+            <button class="theme-option" data-theme="midnight"><span class="theme-swatch" style="background:#3b82f6"></span>Midnight</button>
+            <button class="theme-option" data-theme="ocean"><span class="theme-swatch" style="background:#0ea5e9"></span>Ocean Blue</button>
+            <button class="theme-option" data-theme="forest"><span class="theme-swatch" style="background:#22c55e"></span>Forest Green</button>
+            <button class="theme-option" data-theme="sunset"><span class="theme-swatch" style="background:#a855f7"></span>Sunset Purple</button>
+            <button class="theme-option" data-theme="rose"><span class="theme-swatch" style="background:#f43f5e"></span>Cherry Rose</button>
+            <button class="theme-option" data-theme="light"><span class="theme-swatch" style="background:#f8fafc; border:1px solid #cbd5e1"></span>Light</button>
+          </div>
+        </li>
+        <li class="auth-switcher">
+          <button class="auth-btn" id="authToggle" aria-label="Sign in" title="Sign in">Sign In</button>
+          <div class="auth-dropdown" id="authDropdown">
+            <button class="auth-option" id="authGoogle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+               Google
+             </button>
+             <button class="auth-option" id="authGithub">
+               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+               GitHub
+             </button>
+             <button class="auth-option" id="authFacebook">
+               <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+               Facebook
+             </button>
+           </div>
+         </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-content">
+      <div class="hero-badge">v3.0.6 — Free &amp; Cross-Platform</div>
+      <img src="images/db-explorer-logo.png" alt="DB Explorer Logo" class="hero-logo">
+      <h1>The database tool<br>you'll actually enjoy using</h1>
+      <p class="hero-subtitle">
+        Connect to any database, write SQL with AI assistance, explore schemas visually,
+        and monitor health — all from one clean interface.
+      </p>
+      <div class="hero-actions">
+        <a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Now
+        </a>
+      </div>
+      <p class="hero-note">Requires Java 17+. Works on Windows, macOS, and Linux.</p>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header">
+        <h2>Everything you need, nothing you don't</h2>
+        <p>Built for developers, DBAs, and data analysts who work with databases daily.</p>
+      </div>
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AI SQL Generator</h3>
+          <p>Describe what you need in plain English. The AI knows your schema and writes ready-to-run SQL.</p>
+          <span class="feature-tag">OpenAI · Claude · DeepSeek · Gemini</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🗂️</div>
+          <h3>Schema Explorer</h3>
+          <p>Browse schemas, tables, views, sequences, indexes, functions, and procedures in a tree.</p>
+          <span class="feature-tag">Right-click quick actions</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Schema Diagrams</h3>
+          <p>Interactive ER diagrams with drag, zoom, and auto-layout. Export as PNG or Mermaid.</p>
+          <span class="feature-tag">Visual database design</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Execution Plans</h3>
+          <p>Database-native explain plans. Interactive trees for PostgreSQL, color-coded tables for MySQL.</p>
+          <span class="feature-tag">Performance tuning</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">💓</div>
+          <h3>Health Dashboard</h3>
+          <p>Active sessions, cache hit ratio, lock waits, running queries, and JVM memory in real time.</p>
+          <span class="feature-tag">Auto-refresh monitoring</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3>Multi-Tab Query Editor</h3>
+          <p>Syntax highlighting, auto-complete, undo/redo. Each tab gets its own connection.</p>
+          <span class="feature-tag">Ctrl+Enter to run</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Fast Results</h3>
+          <p>Instant results even on millions of rows. Scroll to load more — no fixed row limit.</p>
+          <span class="feature-tag">Lazy loading</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📜</div>
+          <h3>Activity Log</h3>
+          <p>Built-in log panel tracks every query, connection event, and error. Scroll back to debug issues fast.</p>
+          <span class="feature-tag">Full audit trail</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📤</div>
+          <h3>Data Export</h3>
+          <p>Export as DDL, INSERT, UPDATE, or CSV. Streams to disk — handles large tables easily.</p>
+          <span class="feature-tag">Bulk export</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔌</div>
+          <h3>Connection &amp; AI Manager</h3>
+          <p>Save and organize DB connections with one-click connect. Configure multiple AI providers — switch between OpenAI, Claude, DeepSeek, or Gemini anytime.</p>
+          <span class="feature-tag">Connections + AI config</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔗</div>
+          <h3>Custom JDBC Drivers</h3>
+          <p>Load any JDBC driver JAR to connect to databases not built in. Full flexibility.</p>
+          <span class="feature-tag">Any JDBC database</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Encrypted Credentials</h3>
+          <p>Connection passwords are encrypted at rest. Your credentials stay safe on disk.</p>
+          <span class="feature-tag">Secure storage</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Self-Update</h3>
+          <p>Check for new versions from the Help menu. Downloads and installs updates automatically.</p>
+          <span class="feature-tag">One-click update</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🖥️</div>
+          <h3>Cross-Platform</h3>
+          <p>Runs on Windows, macOS, and Linux. Just a single JAR — no installer needed.</p>
+          <span class="feature-tag">Java 17+</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>13 Themes</h3>
+          <p>Switch instantly: Flat Dark, Darcula, Ocean Blue, Forest Green, Sunset Purple, and more.</p>
+          <span class="feature-tag">Remembered across restarts</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">❓</div>
+          <h3>Built-in Help Guide</h3>
+          <p>Tabbed help dialog covering user guide, DB connections, AI config, health dashboard, and themes.</p>
+          <span class="feature-tag">Always accessible</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Video -->
+  <section class="demo-video" id="demo">
+    <div class="container">
+      <div class="section-header">
+        <h2>Watch it in action</h2>
+        <p>A quick walkthrough of DB Explorer's key features.</p>
+      </div>
+      <div class="video-wrapper">
+        <iframe
+          src="https://www.youtube.com/embed/_NXphANViKM"
+          title="DB Explorer Demo"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section class="screenshots" id="screenshots">
+    <div class="container">
+      <div class="section-header">
+        <h2>See it in action</h2>
+        <p>A clean, focused interface that stays out of your way.</p>
+      </div>
+      <div class="screenshot-gallery">
+        <div class="screenshot-card screenshot-main">
+          <img src="images/app-screen-shot.jpg" alt="DB Explorer main application window showing query editor and results" loading="lazy">
+          <span class="screenshot-label">Query Editor &amp; Results</span>
+        </div>
+        <div class="screenshot-card">
+          <img src="images/schema-screenshot.jpg" alt="DB Explorer schema diagram showing ER relationships" loading="lazy">
+          <span class="screenshot-label">Schema Diagram</span>
+        </div>
+        <div class="screenshot-card">
+          <img src="images/ai-setup.jpg" alt="DB Explorer AI assistant configuration" loading="lazy">
+          <span class="screenshot-label">AI Assistant Setup</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Databases -->
+  <section class="databases" id="databases">
+    <div class="container">
+      <div class="section-header">
+        <h2>Connect to any database</h2>
+        <p>First-class support for major databases, plus any JDBC-compatible system via custom drivers.</p>
+      </div>
+      <div class="db-grid">
+        <div class="db-card">
+          <div class="db-icon">🐘</div>
+          <span>PostgreSQL</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">🐬</div>
+          <span>MySQL</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">🔶</div>
+          <span>Oracle</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">🔷</div>
+          <span>SQL Server</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">🪶</div>
+          <span>SQLite</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">⚡</div>
+          <span>DynamoDB</span>
+        </div>
+        <div class="db-card">
+          <div class="db-icon">🔌</div>
+          <span>Any JDBC</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keyboard Shortcuts -->
+  <section class="shortcuts">
+    <div class="container">
+      <div class="section-header">
+        <h2>Designed for speed</h2>
+        <p>Keep your hands on the keyboard.</p>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+          <span>Run query</span>
+        </div>
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>Space</kbd>
+          <span>Auto-complete</span>
+        </div>
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>F</kbd>
+          <span>Find in editor</span>
+        </div>
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>/</kbd>
+          <span>Comment/uncomment</span>
+        </div>
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>Z</kbd>
+          <span>Undo</span>
+        </div>
+        <div class="shortcut">
+          <kbd>Ctrl</kbd> + <kbd>Y</kbd>
+          <span>Redo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Release Notes -->
+  <section class="release-notes" id="release-notes">
+    <div class="container">
+      <div class="section-header">
+        <h2>What's new in v3.0.6</h2>
+        <p>Released April 2026</p>
+      </div>
+      <div class="release-columns">
+        <div class="release-col">
+          <h3>✨ New</h3>
+          <ul>
+            <li>Export schema diagrams as PNG or Mermaid markup</li>
+            <li>PK / FK icons on columns in the schema tree</li>
+            <li>Independent query tabs — run queries in parallel</li>
+            <li>Ctrl+/ to comment/uncomment SQL lines</li>
+            <li>Connection name shown on Health Dashboard</li>
+          </ul>
+        </div>
+        <div class="release-col">
+          <h3>🔧 Fixed</h3>
+          <ul>
+            <li>Health dashboard refreshes on connection switch</li>
+            <li>Azure SQL sessions show accurate status</li>
+            <li>AI Assistant layout no longer overlaps</li>
+            <li>Schema diagram stays within main window</li>
+            <li>Fixed PostgreSQL "transaction aborted" errors</li>
+            <li>Fixed "portal does not exist" errors across tabs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download CTA -->
+  <section class="download" id="download">
+    <div class="container">
+      <div class="download-card">
+        <h2>Ready to try it?</h2>
+        <p>Download the JAR, double-click, and connect to your first database in under a minute.</p>
+        <div class="download-actions">
+          <a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download from SourceForge
+          </a>
+        </div>
+        <div class="download-info">
+          <div class="info-item">
+            <strong>Requirements</strong>
+            <span>Java 17+</span>
+          </div>
+          <div class="info-item">
+            <strong>Platforms</strong>
+            <span>Windows · macOS · Linux</span>
+          </div>
+          <div class="info-item">
+            <strong>Install</strong>
+            <span>No installer needed</span>
+          </div>
+          <div class="info-item">
+            <strong>Price</strong>
+            <span>Free</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <span class="footer-logo"><img src="images/db-explorer-logo.png" alt="DB Explorer" class="footer-logo-img"> DB Explorer</span>
+        <p>© 2026 Astro Adept AI Labs. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://sourceforge.net/projects/db-explorer">SourceForge</a>
+        <a href="https://db-explorer.sourceforge.net/">Forum</a>
+        <a href="mailto:ashish@astroadept.com">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theme particle canvas -->
+  <canvas id="themeCanvas" style="position:fixed;top:0;left:0;z-index:9999;pointer-events:none;"></canvas>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Animate on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature-card, .screenshot-card, .db-card, .shortcut, .release-col').forEach(el => {
+      el.classList.add('animate-in');
+      observer.observe(el);
+    });
+
+    // ===== Theme Particle Animations =====
+    (function() {
+      var canvas = document.getElementById('themeCanvas');
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var animId = null;
+      var W = 0, H = 0;
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function Particle(type) {
+        this.x = Math.random() * W;
+        this.y = -20 - Math.random() * 120;
+        this.type = type;
+        this.alpha = 0.8 + Math.random() * 0.2;
+        this.size = 10 + Math.random() * 18;
+        this.vy = 1.2 + Math.random() * 2.8;
+        this.vx = (Math.random() - 0.5) * 2;
+        this.rot = Math.random() * 6.28;
+        this.rotV = (Math.random() - 0.5) * 0.08;
+        this.wobble = Math.random() * 6.28;
+        this.wobbleV = 0.02 + Math.random() * 0.04;
+        this.alive = true;
+      }
+
+      Particle.prototype.update = function() {
+        this.y += this.vy;
+        this.wobble += this.wobbleV;
+        this.x += this.vx + Math.sin(this.wobble) * 0.7;
+        this.rot += this.rotV;
+        this.alpha -= 0.004;
+        if (this.y > H + 40 || this.alpha <= 0) this.alive = false;
+      };
+
+      Particle.prototype.draw = function() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.globalAlpha = Math.max(0, this.alpha);
+
+        if (this.type === 'bubble') this.drawBubble();
+        else if (this.type === 'leaf') this.drawLeaf();
+        else if (this.type === 'star') this.drawStar();
+        else if (this.type === 'petal') this.drawPetal();
+        else if (this.type === 'sparkle') this.drawSparkle();
+
+        ctx.restore();
+      };
+
+      Particle.prototype.drawBubble = function() {
+        var r = this.size * 0.65;
+        // body
+        var g = ctx.createRadialGradient(-r*0.3, -r*0.3, r*0.05, 0, 0, r);
+        g.addColorStop(0, 'rgba(120, 210, 255, 0.5)');
+        g.addColorStop(0.6, 'rgba(14, 165, 233, 0.2)');
+        g.addColorStop(1, 'rgba(14, 165, 233, 0.02)');
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, 6.28);
+        ctx.fillStyle = g;
+        ctx.fill();
+        // highlight
+        ctx.beginPath();
+        ctx.arc(-r*0.3, -r*0.3, r*0.22, 0, 6.28);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.fill();
+        // rim
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, 6.28);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      };
+
+      Particle.prototype.drawLeaf = function() {
+        var s = this.size * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s*0.7, -s*0.5, s*0.7, s*0.4, 0, s);
+        ctx.bezierCurveTo(-s*0.7, s*0.4, -s*0.7, -s*0.5, 0, -s);
+        ctx.closePath();
+        var g = ctx.createLinearGradient(0, -s, 0, s);
+        g.addColorStop(0, '#4ade80');
+        g.addColorStop(1, '#15803d');
+        ctx.fillStyle = g;
+        ctx.fill();
+        // vein
+        ctx.beginPath();
+        ctx.moveTo(0, -s*0.7);
+        ctx.lineTo(0, s*0.7);
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      };
+
+      Particle.prototype.drawStar = function() {
+        var s = this.size * 0.55;
+        ctx.beginPath();
+        for (var i = 0; i < 8; i++) {
+          var r = i % 2 === 0 ? s : s * 0.38;
+          var a = (i * Math.PI) / 4 - Math.PI / 2;
+          var px = Math.cos(a) * r;
+          var py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        var g = ctx.createRadialGradient(0, 0, 0, 0, 0, s);
+        g.addColorStop(0, '#fef08a');
+        g.addColorStop(0.4, '#e9d5ff');
+        g.addColorStop(1, '#a855f7');
+        ctx.fillStyle = g;
+        ctx.fill();
+        // glow
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      };
+
+      Particle.prototype.drawPetal = function() {
+        var s = this.size * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s*0.9, -s*0.4, s*0.6, s*0.5, 0, s*0.35);
+        ctx.bezierCurveTo(-s*0.6, s*0.5, -s*0.9, -s*0.4, 0, -s);
+        ctx.closePath();
+        var g = ctx.createLinearGradient(-s, -s, s, s);
+        g.addColorStop(0, '#fecdd3');
+        g.addColorStop(0.5, '#fb7185');
+        g.addColorStop(1, '#e11d48');
+        ctx.fillStyle = g;
+        ctx.fill();
+        // highlight
+        ctx.beginPath();
+        ctx.arc(-s*0.15, -s*0.35, s*0.18, 0, 6.28);
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fill();
+      };
+
+      Particle.prototype.drawSparkle = function() {
+        var s = this.size * 0.35;
+        var g = ctx.createRadialGradient(0, 0, 0, 0, 0, s);
+        g.addColorStop(0, 'rgba(255,255,255,0.9)');
+        g.addColorStop(0.4, 'rgba(59, 130, 246, 0.4)');
+        g.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx.beginPath();
+        ctx.arc(0, 0, s, 0, 6.28);
+        ctx.fillStyle = g;
+        ctx.fill();
+      };
+
+      function spawnParticles(type, count) {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        resize(); // ensure canvas matches viewport
+        particles = [];
+
+        var spawned = 0;
+        var timer = setInterval(function() {
+          var batch = Math.min(5, count - spawned);
+          for (var i = 0; i < batch; i++) {
+            particles.push(new Particle(type));
+          }
+          spawned += batch;
+          if (spawned >= count) clearInterval(timer);
+        }, 50);
+
+        function loop() {
+          ctx.clearRect(0, 0, W, H);
+          var alive = [];
+          for (var i = 0; i < particles.length; i++) {
+            particles[i].update();
+            if (particles[i].alive) {
+              particles[i].draw();
+              alive.push(particles[i]);
+            }
+          }
+          particles = alive;
+          if (particles.length > 0 || spawned < count) {
+            animId = requestAnimationFrame(loop);
+          } else {
+            ctx.clearRect(0, 0, W, H);
+            animId = null;
+          }
+        }
+        animId = requestAnimationFrame(loop);
+      }
+
+      var themeAnimations = {
+        ocean:    { type: 'bubble',  count: 45 },
+        forest:   { type: 'leaf',    count: 40 },
+        sunset:   { type: 'star',    count: 50 },
+        rose:     { type: 'petal',   count: 45 },
+        midnight: { type: 'sparkle', count: 40 },
+        light:    { type: 'sparkle', count: 35 }
+      };
+
+      // Expose for theme switcher
+      window.triggerThemeAnimation = function(theme) {
+        var anim = themeAnimations[theme];
+        if (anim) spawnParticles(anim.type, anim.count);
+      };
+    })();
+
+    // Theme switcher
+    var themeBtn = document.getElementById('themeToggle');
+    var themeDropdown = document.getElementById('themeDropdown');
+
+    themeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      themeDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function() {
+      themeDropdown.classList.remove('open');
+    });
+
+    themeDropdown.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+
+    document.querySelectorAll('.theme-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var theme = btn.dataset.theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('db-explorer-theme', theme);
+        themeDropdown.classList.remove('open');
+        // Update active state
+        document.querySelectorAll('.theme-option').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        // Trigger particle animation
+        window.triggerThemeAnimation(theme);
+      });
+    });
+
+    // Load saved theme (no animation on load)
+    var saved = localStorage.getItem('db-explorer-theme');
+    if (saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+      var active = document.querySelector('.theme-option[data-theme="' + saved + '"]');
+      if (active) active.classList.add('active');
+    } else {
+      document.querySelector('.theme-option[data-theme="midnight"]').classList.add('active');
+    }
+  </script>
+
+  <!-- ===== Auth Module ===== -->
+  <script type="module">
+    import './blog/js/firebase-init.js';
+    import { signInWithProvider, signOut, onAuthStateChanged } from './blog/js/auth.js';
+
+    // Auth UI elements
+    const authToggle = document.getElementById('authToggle');
+    const authDropdown = document.getElementById('authDropdown');
+
+    // Auth state
+    let currentUser = null;
+
+    // Update auth button based on user state
+    function updateAuthButton(user) {
+      currentUser = user;
+      if (user) {
+        // Signed in - show user name and sign out option
+        authToggle.textContent = user.displayName || user.email || 'User';
+        authToggle.title = 'Sign out';
+        // Change dropdown to sign out option
+        authDropdown.innerHTML = `
+          <button class="auth-option" id="authSignOut">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+          </button>
+        `;
+        // Add sign out handler
+        document.getElementById('authSignOut').addEventListener('click', async () => {
+          try {
+            await signOut();
+            authDropdown.classList.remove('open');
+          } catch (err) {
+            console.error('Sign-out error:', err);
+          }
+        });
+      } else {
+        // Not signed in - show sign in options
+        authToggle.textContent = 'Sign In';
+        authToggle.title = 'Sign in';
+        authDropdown.innerHTML = `
+          <button class="auth-option" id="authGoogle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button class="auth-option" id="authGithub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            GitHub
+          </button>
+          <button class="auth-option" id="authFacebook">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+            Facebook
+          </button>
+        `;
+        // Add sign in handlers
+        document.getElementById('authGoogle').addEventListener('click', () => handleSignIn('google'));
+        document.getElementById('authGithub').addEventListener('click', () => handleSignIn('github'));
+        document.getElementById('authFacebook').addEventListener('click', () => handleSignIn('facebook'));
+      }
+    }
+
+    // Handle sign in
+    async function handleSignIn(providerName) {
+      try {
+        await signInWithProvider(providerName);
+        authDropdown.classList.remove('open');
+      } catch (err) {
+        console.error('Sign-in error:', err);
+        // Could show error message here
+      }
+    }
+
+    // Auth button toggle
+    authToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      authDropdown.classList.toggle('open');
+    });
+
+    // Close dropdown on outside click
+    document.addEventListener('click', function() {
+      authDropdown.classList.remove('open');
+    });
+
+    authDropdown.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+
+    // Listen to auth state changes
+    onAuthStateChanged(updateAuthButton);
+  </script>
+
+</body>
+</html>

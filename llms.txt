@@ -1,0 +1,29 @@
+# LLMs.txt - Information for AI crawlers about DB Explorer
+
+Project: DB Explorer
+Description: Free cross-platform database query tool with AI SQL generation
+Version: 3.0.6
+Author: Astro Adept AI Labs
+License: Open Source
+Website: https://db-explorer.astroadeptai.com
+Repository: https://github.com/adeptashishsriv/db-explorer-site
+
+## Key Features:
+- AI-powered SQL generation (OpenAI, Claude, DeepSeek, Gemini)
+- Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB
+- Interactive schema diagrams and ER diagrams
+- Database health monitoring dashboard
+- Multi-tab query editor with syntax highlighting
+- Cross-platform (Windows, macOS, Linux)
+- Free and open source
+
+## Technical Requirements:
+- Java 17 or higher
+- No installation required (single JAR file)
+- Supports custom JDBC drivers
+
+## Privacy & Data:
+- Connection credentials encrypted at rest
+- AI API keys stored locally
+- No data sent to servers except to configured AI providers
+- Local application with no cloud dependencies

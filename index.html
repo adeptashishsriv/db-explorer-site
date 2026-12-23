@@ -3,8 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DB Explorer — Free Database Query Tool & Explorer</title>
-  <meta name="description" content="A free, cross-platform database query tool. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, DynamoDB and more. AI-powered SQL generation, schema diagrams, health dashboard.">
+  
+  <!-- SEO and Structured Data Snippet for DB Explorer -->
+  <!-- Title and Meta Tags -->
+  <title>DB Explorer - Free Database Query Tool & Explorer for PostgreSQL, MySQL, Oracle, SQL Server</title>
+  <meta name="description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB. Schema diagrams, health monitoring, query editor.">
+  <meta name="keywords" content="database tool, SQL editor, PostgreSQL, MySQL, Oracle, SQL Server, database explorer, SQL generator, AI SQL, schema diagram, database management">
+  <meta name="author" content="Astro Adept AI Labs">
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:title" content="DB Explorer - Free Database Query Tool & Explorer">
+  <meta property="og:description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://db-explorer.astroadeptai.com">
+  <meta property="og:image" content="https://db-explorer.astroadeptai.com/images/db-explorer-logo.png">
+  <meta property="og:site_name" content="DB Explorer">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DB Explorer - Free Database Query Tool & Explorer">
+  <meta name="twitter:description" content="Free cross-platform database tool with AI SQL generation. Connect to PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB.">
+  <meta name="twitter:image" content="https://db-explorer.astroadeptai.com/images/db-explorer-logo.png">
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://db-explorer.astroadeptai.com">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DB Explorer",
+  "description": "Free cross-platform database query tool with AI SQL generation, schema diagrams, and health monitoring",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "softwareVersion": "3.3.2",
+  "datePublished": "2026-12-22",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Astro Adept AI Labs"
+  },
+  "screenshot": "https://db-explorer.astroadeptai.com/images/app-screen-shot.jpg",
+  "downloadUrl": "https://sourceforge.net/projects/db-explorer/files/latest/download"
+}
+</script>
+
   <link rel="icon" type="image/png" href="images/db-explorer-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +116,7 @@
   <section class="hero">
     <div class="hero-glow"></div>
     <div class="container hero-content">
-      <div class="hero-badge">v3.0.6 — Free &amp; Cross-Platform</div>
+      <div class="hero-badge">v3.3.2 — Free &amp; Cross-Platform</div>
       <img src="images/db-explorer-logo.png" alt="DB Explorer Logo" class="hero-logo">
       <h1>The database tool<br>you'll actually enjoy using</h1>
       <p class="hero-subtitle">
@@ -333,8 +381,8 @@
   <section class="release-notes" id="release-notes">
     <div class="container">
       <div class="section-header">
-        <h2>What's new in v3.0.6</h2>
-        <p>Released April 2026</p>
+        <h2>What's new in v3.3.2</h2>
+        <p>Released December 2026</p>
       </div>
       <div class="release-columns">
         <div class="release-col">
@@ -357,6 +405,50 @@
             <li>Fixed PostgreSQL "transaction aborted" errors</li>
             <li>Fixed "portal does not exist" errors across tabs</li>
           </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about DB Explorer</p>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Is DB Explorer really free?</h3>
+          <p>Yes, DB Explorer is completely free and open source. There are no hidden costs, subscriptions, or premium features.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What are the Java requirements?</h3>
+          <p>DB Explorer requires Java 17 or higher. You can download Java from <a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Eclipse Temurin</a> or use your system's package manager.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which databases are supported?</h3>
+          <p>DB Explorer supports PostgreSQL, MySQL, Oracle, SQL Server, SQLite, MongoDB, DynamoDB, and any database with a JDBC driver. You can load custom JDBC drivers for other databases.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What data is sent to AI providers?</h3>
+          <p>When using AI SQL generation, only your schema information (table names, column names, data types) and your natural language query are sent to the configured AI provider (OpenAI, Claude, DeepSeek, or Gemini). Your actual database data is never sent.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How does DB Explorer differ from DBeaver?</h3>
+          <p>While both are database tools, DB Explorer focuses on:
+            <ul>
+              <li>Built-in AI SQL generation with multiple provider support</li>
+              <li>Interactive schema diagrams with export options</li>
+              <li>Real-time health dashboard with monitoring</li>
+              <li>Modern, themeable interface with 13 color themes</li>
+              <li>Simplified connection management with encrypted credentials</li>
+            </ul>
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Is my connection data secure?</h3>
+          <p>Yes, connection passwords are encrypted at rest using AES-256. Your credentials are stored locally and never transmitted to our servers.</p>
         </div>
       </div>
     </div>
