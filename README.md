@@ -1,0 +1,69 @@
+# AstroAdept AI Labs website
+
+Source of [astroadept.com](https://astroadept.com): the company site, the DB Explorer product page and the blog.
+
+The site is static HTML hosted on GitHub Pages. A small Node script with no dependencies builds the pages from data files and components. The built HTML is committed, because GitHub Pages serves this branch as it is.
+
+## Everyday commands
+
+Node 20 or newer. There is nothing to install.
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Rebuild the HTML, `sitemap.xml` and `llms.txt` from `src/` |
+| `npm run serve` | Preview at http://localhost:4173 |
+| `npm test` | Check metadata, links, images, headings, structured data and content |
+| `npm run check:links` | Request every external link, including downloads (needs internet) |
+
+Edit files in `src/`, then build and test. Do not edit generated HTML: the next build overwrites it, and `npm test` fails when the two differ.
+
+## Structure
+
+```
+src/
+  site.config.mjs     Company name, email, navigation
+  data/               Catalogs: products, tools, mcp-servers, db-explorer
+    schema.mjs        Fields and allowed values, checked on every build
+  components/         Header, footer, cards, badges, icons, hero visual
+  pages/              One file per page, listed in index.mjs
+  content/            Privacy and data deletion text
+  lib/                HTML helpers, structured data, sitemap and llms.txt
+assets/               CSS and browser JavaScript
+images/               brand/ and products/ are used by the new pages
+scripts/              build, serve, check-links
+tests/                Site tests, and the old home page used to check content was kept
+blog/                 Hand-written pages backed by Firebase (not generated)
+```
+
+Generated: `index.html`, `404.html`, `privacy-policy.html`, `data-deletion.html`, `sitemap.xml`, `llms.txt`, and the folders `about`, `ai-tools`, `contact`, `mcp`, `open-source`, `products`.
+
+## Add a product
+
+1. Put an 800 x 420 WebP image in `images/products/`.
+2. Copy an entry in `src/data/products.mjs` and edit it. Use `null` for anything that does not apply.
+3. Run `npm run build` and `npm test`.
+
+The product then appears in the catalog, the category filter, the Products menu, the footer, the contact page and `llms.txt`. With `featured: true` it is also on the home page, and with `openSource` filled in it is on the open source page.
+
+- `status`: Active, Beta, Coming Soon or Archived
+- `category`: Developer Tools, AI Applications, Education, Creative Tools, Productivity, MCP Servers or Other
+- For a page on this site, set `internalUrl`, create `src/pages/<name>.mjs`, and list it in `src/pages/index.mjs`. Otherwise set `externalUrl`.
+
+## Add an AI tool or MCP server
+
+Add an entry to `src/data/tools.mjs` or `src/data/mcp-servers.mjs`; each file has an example. The first entry replaces the Coming Soon section with cards, search and category filters.
+
+`tools.astroadept.com` and `mcp.astroadept.com` are reserved names only: no DNS or server exists for them yet. Deploy the service first, then add its public URL. These files are published, so never put keys, tokens or private endpoints in them.
+
+## Release a new DB Explorer version
+
+1. Upload the files to SourceForge.
+2. In `src/data/db-explorer.mjs`, update `VERSION`, the date, label and sizes, and add release notes.
+3. Run `npm run build`, `npm test` and `npm run check:links`.
+
+Do this on the same day as the upload. Moving old files to `/Archive` on SourceForge breaks the download buttons until the site is updated.
+
+## More
+
+- [Deployment](docs/DEPLOYMENT.md)
+- Blog tests: `cd blog/tests && npm ci && npm test`

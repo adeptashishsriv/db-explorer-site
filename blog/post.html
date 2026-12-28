@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Post — Astro Adept AI Labs Blog</title>
-  <meta name="description" content="Read the full article on the Astro Adept AI Labs Blog.">
+  <title>Post — AstroAdept AI Labs Blog</title>
+  <meta name="description" content="Read the full article on the AstroAdept AI Labs Blog.">
   <link rel="icon" type="image/png" href="../images/astro-adept-ai-labs.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +17,14 @@
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="nav-logo">
-        <img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="nav-logo-img"> Astro Adept AI Labs
+        <img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="nav-logo-img"> AstroAdept AI Labs
       </a>
       <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html">← Home</a></li>
+        <li><a href="/">← Home</a></li>
+        <li><a href="/products/">Products</a></li>
         <li><a href="index.html" aria-current="page">Blog</a></li>
         <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download DB Explorer</a></li>
         <li class="theme-switcher">
@@ -71,12 +72,12 @@
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-left">
-        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="footer-logo-img"> Astro Adept AI Labs</span>
-        <p>© 2026 Astro Adept AI Labs. All rights reserved.</p>
+        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="footer-logo-img"> AstroAdept AI Labs</span>
+        <p>© 2026 AstroAdept AI Labs. All rights reserved.</p>
       </div>
       <div class="footer-links">
         <a href="https://sourceforge.net/projects/db-explorer">SourceForge</a>
-        <a href="mailto:ashish@astroadept.com">Contact</a>
+        <a href="mailto:info@astroadept.com">Contact</a>
         <a href="../privacy-policy.html">Privacy Policy</a>
       </div>
     </div>
@@ -240,7 +241,7 @@
   <script type="module">
     import './js/firebase-init.js';
     import { db } from './js/firebase-init.js';
-    import { renderBlogDetail } from './js/blog.js';
+    import { renderBlogDetail, PUBLIC_AUTHOR } from './js/blog.js';
     import {
       collection,
       doc,
@@ -351,7 +352,7 @@
 
         // Update page title with the post title
         if (post.title) {
-          document.title = post.title + ' — Astro Adept AI Labs Blog';
+          document.title = post.title + ' — AstroAdept AI Labs Blog';
         }
 
         // Per-post canonical, description and Article structured data
@@ -371,8 +372,8 @@
           headline: post.title,
           description: post.excerpt || undefined,
           datePublished: post.date,
-          author: { '@type': 'Person', name: post.authorName },
-          publisher: { '@type': 'Organization', name: 'Astro Adept AI Labs', url: 'https://astroadept.com/' },
+          author: { '@type': 'Organization', name: PUBLIC_AUTHOR },
+          publisher: { '@type': 'Organization', name: 'AstroAdept AI Labs', url: 'https://astroadept.com/' },
           mainEntityOfPage: postUrl
         });
         document.head.appendChild(ld);

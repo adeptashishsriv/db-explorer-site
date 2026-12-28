@@ -1,5 +1,8 @@
 // Blog utility functions — pure, no Firebase dependencies
 
+// Shown as the author of every post. Personal names are not published.
+export const PUBLIC_AUTHOR = 'AstroAdept AI Labs';
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -183,7 +186,7 @@ export function renderBlogCard(post, user) {
   <h2 class="blog-card-title"><a href="post.html?slug=${idAttr}">${escapeAttr(post.title)}</a></h2>
   <p class="blog-card-excerpt">${escapeAttr(post.excerpt)}</p>
   <div class="blog-card-footer">
-    <span class="blog-author">${escapeAttr(post.authorName)}</span>
+    <span class="blog-author">${escapeAttr(PUBLIC_AUTHOR)}</span>
     <div class="blog-tags">${tagsHtml}</div>
   </div>
   ${adminControlsHtml}</article>`;
@@ -225,7 +228,7 @@ export function renderBlogDetail(post) {
   return `<header class="blog-post-header">
   <h1 class="blog-post-title">${escapeAttr(post.title)}</h1>
   <div class="blog-post-meta">
-    <span class="blog-author blog-post-byline">${escapeAttr(post.authorName)}</span>
+    <span class="blog-author blog-post-byline">${escapeAttr(PUBLIC_AUTHOR)}</span>
     <span>${escapeAttr(formattedDate)}</span>
     <span>${escapeAttr(readingTimeDisplay)}</span>
   </div>

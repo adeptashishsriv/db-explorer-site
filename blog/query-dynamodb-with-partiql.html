@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How to Query DynamoDB with PartiQL from a Free Desktop Client</title>
   <meta name="description" content="Connect a free desktop client to Amazon DynamoDB, run PartiQL queries, and avoid accidental full table scans. Includes copy-ready examples.">
-  <meta name="author" content="Ashish Srivastava">
+  <meta name="author" content="AstroAdept AI Labs">
   <link rel="canonical" href="https://astroadept.com/blog/query-dynamodb-with-partiql.html">
   <meta property="og:title" content="How to Query DynamoDB with PartiQL from a Free Desktop Client">
   <meta property="og:description" content="Connect a free desktop client to Amazon DynamoDB, run PartiQL queries, and avoid accidental full table scans. Includes copy-ready examples.">
@@ -28,13 +28,13 @@
       "inLanguage": "en",
       "image": "https://astroadept.com/images/app-screen-shot.jpg",
       "author": {
-        "@type": "Person",
-        "name": "Ashish Srivastava"
+        "@type": "Organization",
+        "name": "AstroAdept AI Labs"
       },
       "publisher": {
         "@type": "Organization",
         "@id": "https://astroadept.com/#organization",
-        "name": "Astro Adept AI Labs",
+        "name": "AstroAdept AI Labs",
         "url": "https://astroadept.com/"
       },
       "about": [
@@ -48,7 +48,7 @@
         }
       ],
       "mentions": {
-        "@id": "https://astroadept.com/#software"
+        "@id": "https://astroadept.com/products/db-explorer/#software"
       }
     },
     {
@@ -95,13 +95,14 @@
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="nav-logo">
-        <img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="nav-logo-img"> Astro Adept AI Labs
+        <img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="nav-logo-img"> AstroAdept AI Labs
       </a>
       <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html">← Home</a></li>
+        <li><a href="/">← Home</a></li>
+        <li><a href="/products/">Products</a></li>
         <li><a href="index.html" aria-current="page">Blog</a></li>
         <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download DB Explorer</a></li>
         <li class="theme-switcher">
@@ -128,7 +129,7 @@
 <header class="blog-post-header">
   <h1 class="blog-post-title">How to Query DynamoDB with PartiQL from a Free Desktop Client</h1>
   <div class="blog-post-meta">
-    <span class="blog-author blog-post-byline">Ashish Srivastava</span>
+    <span class="blog-author blog-post-byline">AstroAdept AI Labs</span>
     <time datetime="2026-12-22">December 22, 2026</time>
     <span>4 min read</span>
   </div>
@@ -141,7 +142,7 @@
 
 <h2>Connect DB Explorer to DynamoDB</h2>
 <ol>
-<li><a href="../index.html#download">Download DB Explorer</a>. The Windows version includes Java; on macOS and Linux you need Java 17 or newer.</li>
+<li><a href="../products/db-explorer/#download">Download DB Explorer</a>. The Windows version includes Java; on macOS and Linux you need Java 17 or newer.</li>
 <li>Set up AWS credentials on your computer, either with <code>aws configure</code> or with the standard AWS environment variables. DB Explorer uses those credentials.</li>
 <li>In DB Explorer, click <strong>+</strong> to add a connection and choose DynamoDB as the database type. Enter your AWS region, and leave the access key fields blank to use the credentials from step 2.</li>
 <li>Open a query tab, type a statement and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run it.</li>
@@ -222,7 +223,7 @@ WHERE OrderTotal &gt; 500</code></pre>
 <p>It depends on the WHERE clause. With an equality or IN condition on the partition key, DynamoDB reads only items with that key. Without one, it can scan the whole table, and you pay for everything it reads.</p>
 
 <h2>Try it on your own table</h2>
-<p><a href="../index.html#download">Download DB Explorer for free</a>, connect to DynamoDB and start with a query on a single partition key. You can also <a href="../index.html#features">see all the features</a>.</p>
+<p><a href="../products/db-explorer/#download">Download DB Explorer for free</a>, connect to DynamoDB and start with a query on a single partition key. You can also <a href="../products/db-explorer/#features">see all the features</a>.</p>
 </div>
 </article>
      </div>
@@ -232,12 +233,12 @@ WHERE OrderTotal &gt; 500</code></pre>
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-left">
-        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="Astro Adept AI Labs" class="footer-logo-img"> Astro Adept AI Labs</span>
-        <p>© 2026 Astro Adept AI Labs. All rights reserved.</p>
+        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="footer-logo-img"> AstroAdept AI Labs</span>
+        <p>© 2026 AstroAdept AI Labs. All rights reserved.</p>
       </div>
       <div class="footer-links">
         <a href="https://sourceforge.net/projects/db-explorer">SourceForge</a>
-        <a href="mailto:ashish@astroadept.com">Contact</a>
+        <a href="mailto:info@astroadept.com">Contact</a>
         <a href="../privacy-policy.html">Privacy Policy</a>
       </div>
     </div>

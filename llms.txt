@@ -1,27 +1,37 @@
-# DB Explorer
+# AstroAdept AI Labs
 
-> DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard. Made by Astro Adept AI Labs. Current version: 3.3.2 (December 2026).
+> AstroAdept AI Labs (also written Astro Adept AI Labs) is a software company that builds software products, developer tools and AI-powered solutions. astroadept.com is a software site, not an astrology site.
 
-astroadept.com is the official DB Explorer website. It is a software site, not an astrology site.
+## Products
 
+- [DB Explorer](https://astroadept.com/products/db-explorer/): A free, open-source database management tool designed to simplify database exploration, SQL development, and database administration.
+- [Sur Sangam Sangeet Kala Kendra](https://sursangamsangeet.com/): A digital platform for an Indian classical music school, helping students explore music education, courses, and cultural learning opportunities.
+- [Toran Cards](https://torancards.com/): A digital invitation platform focused on creating and personalizing invitation cards for special occasions.
+
+## DB Explorer facts
+
+- Current version: 3.4.0 (December 2026)
 - Price: free
-- License: open source (Apache License 2.0); source code available on request from ashish@astroadept.com
+- License: open source (Apache License 2.0); source code available on request from info@astroadept.com
 - Platforms: Windows, macOS, Linux
 - Requirements: none on Windows 64-bit (Java is included in the Windows download); Java 17 or newer on macOS and Linux
-- Databases: PostgreSQL, MySQL, Oracle, SQL Server, SQLite, Amazon DynamoDB, and any JDBC-compatible database via custom drivers
+- Databases: PostgreSQL, MySQL, Oracle, SQL Server, SQLite, DynamoDB, and any JDBC-compatible database via custom drivers
 - AI providers: OpenAI, Claude, Gemini, DeepSeek, or a custom provider
 - Main features: multi-tab SQL editor, schema explorer, ER diagrams (PNG and Mermaid export), schema comparison with SQL sync scripts, execution plans, health dashboard, data export
+- [Windows 64-bit download, Java included](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.4.0-with-jvm-win64.zip/download)
+- [Download for macOS, Linux or any system with Java 17+](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.4.0.zip/download)
+- [SourceForge project](https://sourceforge.net/projects/db-explorer/)
 
 ## Pages
 
-- [Home](https://astroadept.com/): features, screenshots, supported databases and FAQ
+- [Home](https://astroadept.com/): what the company does and its featured products
+- [Products](https://astroadept.com/products/): the full catalog
+- [DB Explorer](https://astroadept.com/products/db-explorer/): features, screenshots, supported databases, downloads and FAQ
+- [AI Tools](https://astroadept.com/ai-tools/): directory of AI tools
+- [MCP Servers](https://astroadept.com/mcp/): what the Model Context Protocol is and our plans for it
+- [Open Source](https://astroadept.com/open-source/): open source projects and licenses
+- [About](https://astroadept.com/about/) and [Contact](https://astroadept.com/contact/)
 - [Blog](https://astroadept.com/blog/): articles on databases and SQL
 - [How to Query DynamoDB with PartiQL from a Free Desktop Client](https://astroadept.com/blog/query-dynamodb-with-partiql.html): connection steps, PartiQL examples and avoiding full table scans
 - [Why DB Explorer?](https://astroadept.com/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6): the reasons for using one client across databases
 - [Privacy policy](https://astroadept.com/privacy-policy.html)
-
-## Downloads
-
-- [Windows 64-bit, Java included](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2-with-jvm-win64.zip/download)
-- [macOS, Linux or any system with Java 17+](https://sourceforge.net/projects/db-explorer/files/db-explorer-3.3.2.zip/download)
-- [SourceForge project](https://sourceforge.net/projects/db-explorer/)
