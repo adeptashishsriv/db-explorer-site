@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pehno jewellery try-on</title>
+  <meta name="description" content="Pick earrings and a necklace, add your photo, and see them on you at their real size. Your photo stays on your device.">
+  <link rel="canonical" href="https://astroadept.com/jewellery-tryon/">
+  <meta name="theme-color" content="#a80f4c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a80f4c'/%3E%3Ccircle cx='16' cy='9' r='4' fill='%23ffc23d'/%3E%3Cpath d='M7 23a9 9 0 0 1 18 0z' fill='%23ffc23d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Pehno</h1>
+      <p>See the jewellery on you before you visit the shop.</p>
+    </div>
+    <button id="addPiece" class="ghost" type="button">Add your own piece</button>
+  </header>
+
+  <main>
+    <section class="tryon" aria-label="Try-on">
+      <div class="stage">
+        <canvas id="stage" role="img" aria-label="Preview of the selected jewellery"></canvas>
+        <p id="status" role="status"></p>
+      </div>
+      <div class="actions">
+        <label class="btn" for="photo">Use my photo</label>
+        <input id="photo" type="file" accept="image/*" class="hidden">
+        <button id="compare" type="button" aria-pressed="false">Hide jewellery</button>
+        <button id="save" type="button">Save picture</button>
+      </div>
+      <p class="privacy">Your photo stays on this device. It is never uploaded.</p>
+      <div class="adjust">
+        <label for="earringSize">Earrings <output id="earringOut">100%</output></label>
+        <input id="earringSize" type="range" min="50" max="180" value="100">
+        <label for="necklaceSize">Necklace <output id="necklaceOut">100%</output></label>
+        <input id="necklaceSize" type="range" min="50" max="180" value="100">
+        <button id="reset" type="button" class="link">Reset position and size</button>
+      </div>
+    </section>
+
+    <section class="catalogue" aria-label="Catalogue">
+      <div class="filters" role="group" aria-label="Show">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="earring" aria-pressed="false">Earrings</button>
+        <button type="button" data-filter="necklace" aria-pressed="false">Necklaces</button>
+      </div>
+      <div id="grid" class="grid"></div>
+      <p class="note">Sample catalogue: designs, weights and prices are examples, not items for sale.</p>
+    </section>
+  </main>
+
+  <footer class="bar">
+    <p id="summary"></p>
+    <a id="ask" class="btn" target="_blank" rel="noopener">Ask on WhatsApp</a>
+  </footer>
+
+  <dialog id="pieceDialog">
+    <form id="pieceForm" method="dialog">
+      <h2>Add your own piece</h2>
+      <p>Photograph one earring, or a necklace laid in its worn shape, from straight above on plain white paper. It stays in this browser tab until you close or reload it.</p>
+      <label for="pieceFile">Photo of the piece</label>
+      <input id="pieceFile" type="file" accept="image/*" required>
+      <label for="pieceName">Name</label>
+      <input id="pieceName" type="text" maxlength="40" required>
+      <label for="pieceType">Type</label>
+      <select id="pieceType">
+        <option value="earring">Earring</option>
+        <option value="necklace">Necklace</option>
+      </select>
+      <label for="pieceWidth">Real width in mm</label>
+      <input id="pieceWidth" type="number" min="3" max="300" value="20" required>
+      <p id="pieceError" class="error" role="alert"></p>
+      <div class="actions">
+        <button class="btn" type="submit">Add and try on</button>
+        <button id="pieceCancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
