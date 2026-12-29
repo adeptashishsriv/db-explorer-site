@@ -3,6 +3,19 @@
 // Shown as the author of every post. Personal names are not published.
 export const PUBLIC_AUTHOR = 'AstroAdept AI Labs';
 
+// Posts that also exist as plain HTML pages, which search engines and AI
+// crawlers can read without JavaScript. Every link goes to the page, so a post
+// edited in the database must be edited in its page too.
+export const STATIC_PAGES = {
+  DVGKtOvVBOlQaMG9xZd6: 'why-db-explorer.html',
+  mwyr1KdliZut1uPL1yx7: 'arduino-radar-model.html',
+};
+
+/** Address of a post, relative to /blog/. */
+export function postHref(id) {
+  return Object.hasOwn(STATIC_PAGES, id) ? STATIC_PAGES[id] : `post.html?slug=${encodeURIComponent(id)}`;
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -183,7 +196,7 @@ export function renderBlogCard(post, user) {
 
   return `<article class="blog-card" data-tags="${tagsAttr}" data-id="${idAttr}">
   <div class="blog-card-meta">${escapeAttr(formattedDate)} · ${escapeAttr(readingTimeDisplay)}</div>
-  <h2 class="blog-card-title"><a href="post.html?slug=${idAttr}">${escapeAttr(post.title)}</a></h2>
+  <h2 class="blog-card-title"><a href="${escapeAttr(postHref(post.id))}">${escapeAttr(post.title)}</a></h2>
   <p class="blog-card-excerpt">${escapeAttr(post.excerpt)}</p>
   <div class="blog-card-footer">
     <span class="blog-author">${escapeAttr(PUBLIC_AUTHOR)}</span>

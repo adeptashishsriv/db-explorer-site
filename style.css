@@ -1381,6 +1381,22 @@ kbd {
   margin-bottom: 1.25em;
 }
 
+.blog-post-content table {
+  border-collapse: collapse;
+  margin-bottom: 1.25em;
+}
+
+.blog-post-content th,
+.blog-post-content td {
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  text-align: left;
+}
+
+a.blog-tag {
+  text-decoration: none;
+}
+
 .blog-post-content code {
   background: var(--bg-card);
   color: var(--primary);

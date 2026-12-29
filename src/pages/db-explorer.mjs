@@ -79,8 +79,8 @@ const screenshot = (s) => `
 
 export default {
   path,
-  updated: '2026-12-28',
-  title: 'DB Explorer: Free SQL Client for PostgreSQL, MySQL, Oracle, SQL Server and DynamoDB',
+  updated: '2026-12-29',
+  title: 'DB Explorer: Free SQL Client for PostgreSQL, MySQL, DynamoDB',
   description: metaDescription,
   ogImage: { src: '/images/app-screen-shot.jpg', width: 1918, height: 1006 },
   styles: ['/assets/css/db-explorer.css'],

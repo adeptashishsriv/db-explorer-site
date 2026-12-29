@@ -5,9 +5,10 @@ import { absolute } from './structured-data.mjs';
 
 // Blog pages are written by hand, so they are listed here for the sitemap.
 const blogPages = [
-  { path: '/blog/', updated: '2026-12-23' },
+  { path: '/blog/', updated: '2026-12-29' },
   { path: links.partiqlGuide, updated: '2026-12-28' },
-  { path: links.whyPost, updated: '2026-05-10' },
+  { path: links.whyPost, updated: '2026-12-29' },
+  { path: links.radarPost, updated: '2026-12-29' },
 ];
 
 export const sitemap = (pages) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -53,5 +54,6 @@ ${products.map((p) => `- [${p.name}](${absolute(productHref(p) ?? '/products/')}
 - [Blog](${site.url}/blog/): articles on databases and SQL
 - [How to Query DynamoDB with PartiQL from a Free Desktop Client](${absolute(links.partiqlGuide)}): connection steps, PartiQL examples and avoiding full table scans
 - [Why DB Explorer?](${absolute(links.whyPost)}): the reasons for using one client across databases
+- [Arduino radar model](${absolute(links.radarPost)}): a hands-on project with an ultrasonic sensor and a servo motor
 - [Privacy policy](${site.url}/privacy-policy.html)
 `;

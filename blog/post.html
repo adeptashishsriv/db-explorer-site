@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Post — AstroAdept AI Labs Blog</title>
   <meta name="description" content="Read the full article on the AstroAdept AI Labs Blog.">
-  <link rel="icon" type="image/png" href="../images/astro-adept-ai-labs.png">
+  <link rel="icon" type="image/png" href="../images/brand/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="nav-logo">
-        <img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="nav-logo-img"> AstroAdept AI Labs
+        <img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="32" height="32" class="nav-logo-img"> AstroAdept AI Labs
       </a>
       <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
         <span></span><span></span><span></span>
@@ -72,7 +72,7 @@
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-left">
-        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="footer-logo-img"> AstroAdept AI Labs</span>
+        <span class="footer-logo"><img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="28" height="28" class="footer-logo-img"> AstroAdept AI Labs</span>
         <p>© 2026 AstroAdept AI Labs. All rights reserved.</p>
       </div>
       <div class="footer-links">
@@ -241,7 +241,7 @@
   <script type="module">
     import './js/firebase-init.js';
     import { db } from './js/firebase-init.js';
-    import { renderBlogDetail, PUBLIC_AUTHOR } from './js/blog.js';
+    import { renderBlogDetail, postHref, PUBLIC_AUTHOR, STATIC_PAGES } from './js/blog.js';
     import {
       collection,
       doc,
@@ -308,13 +308,13 @@
      */
     function renderPostNav(prevPost, nextPost) {
       const prevHtml = prevPost
-        ? `<a class="blog-nav-prev" href="post.html?slug=${escapeAttr(prevPost.id)}">
+        ? `<a class="blog-nav-prev" href="${escapeAttr(postHref(prevPost.id))}">
              ← ${escapeAttr(prevPost.title)}
            </a>`
         : '';
 
       const nextHtml = nextPost
-        ? `<a class="blog-nav-next" href="post.html?slug=${escapeAttr(nextPost.id)}">
+        ? `<a class="blog-nav-next" href="${escapeAttr(postHref(nextPost.id))}">
              ${escapeAttr(nextPost.title)} →
            </a>`
         : '';
@@ -335,6 +335,12 @@
 
       if (!slug) {
         render404();
+        return;
+      }
+
+      // Old links to posts that now have their own page
+      if (Object.hasOwn(STATIC_PAGES, slug)) {
+        window.location.replace(postHref(slug));
         return;
       }
 

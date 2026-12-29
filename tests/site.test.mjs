@@ -119,6 +119,20 @@ test('sitemap lists every indexable page and the blog', () => {
   assert.ok(!locs.some((l) => l.includes('404')));
 });
 
+test('every blog page has one heading, and is in the sitemap or marked noindex', async () => {
+  const { STATIC_PAGES } = await import('../blog/js/blog.js');
+  const listing = blog.find(([f]) => f === 'blog/index.html')[1];
+  for (const [file, html] of blog.filter(([f]) => f !== 'blog/post.html')) {
+    assert.equal(all(html, /(<h1\b)/g).length, 1, `h1 in ${file}`);
+    const url = `${site.url}/${file.replace(/index\.html$/, '')}`;
+    if (/<meta name="robots" content="noindex">/.test(html)) continue;
+    assert.ok(files.get('sitemap.xml').includes(`<loc>${url}</loc>`), `${file} in the sitemap`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `canonical in ${file}`);
+    jsonLd(html);
+  }
+  for (const page of Object.values(STATIC_PAGES)) assert.ok(listing.includes(`href="${page}"`), `${page} on the blog home page`);
+});
+
 test('the home page presents the company and all three products', () => {
   const html = files.get('index.html');
   assert.match(html, /<h1>Building Intelligent Software for a Smarter Future<\/h1>/);

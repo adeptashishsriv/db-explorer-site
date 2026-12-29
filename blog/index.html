@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blog — AstroAdept AI Labs</title>
-  <meta name="description" content="Articles, tips, and updates from AstroAdept AI Labs on databases, SQL, and developer tooling.">
+  <title>Database, SQL and Maker Articles | AstroAdept AI Labs Blog</title>
+  <meta name="description" content="Articles from AstroAdept AI Labs: querying DynamoDB with PartiQL, choosing a free database client, and hands-on projects such as an Arduino radar.">
   <link rel="canonical" href="https://astroadept.com/blog/">
-  <meta property="og:title" content="Blog — AstroAdept AI Labs">
-  <meta property="og:description" content="Articles, tips, and updates from AstroAdept AI Labs on databases, SQL, and developer tooling.">
+  <meta property="og:title" content="Database, SQL and Maker Articles | AstroAdept AI Labs Blog">
+  <meta property="og:description" content="Articles from AstroAdept AI Labs: querying DynamoDB with PartiQL, choosing a free database client, and hands-on projects such as an Arduino radar.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://astroadept.com/blog/">
   <meta property="og:image" content="https://astroadept.com/images/app-screen-shot.jpg">
@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="1006">
   <meta property="og:site_name" content="AstroAdept AI Labs">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="../images/astro-adept-ai-labs.png">
+  <link rel="icon" type="image/png" href="../images/brand/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -157,7 +157,7 @@
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="nav-logo">
-        <img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="nav-logo-img">
+        <img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="32" height="32" class="nav-logo-img">
         <div>
           AstroAdept AI Labs Blog
           <span class="nav-tagline">Share knowledge on databases & tooling.</span>
@@ -202,6 +202,11 @@
    <section class="blog-listing" id="blog-listing">
      <div class="container" style="padding-top: 30px; padding-bottom: 100px;">
 
+       <header class="blog-post-header">
+         <h1 class="blog-post-title">AstroAdept AI Labs Blog</h1>
+         <p class="blog-card-excerpt">Articles on databases, SQL and developer tools, plus the occasional hands-on project.</p>
+       </header>
+
        <!-- Tag filter bar (hidden by default) -->
        <div class="blog-filter-bar" id="blogFilterBar" style="margin-bottom: 48px;">
          <span class="blog-filter-label" id="blogFilterLabel"></span>
@@ -223,8 +228,14 @@
         <!-- Fallback for crawlers that do not run JavaScript; replaced when posts load. -->
         <article class="blog-card">
           <div>
-            <h2 class="blog-card-title"><a href="post.html?slug=DVGKtOvVBOlQaMG9xZd6">Why DB Explorer?</a></h2>
+            <h2 class="blog-card-title"><a href="why-db-explorer.html">Why DB Explorer?</a></h2>
             <p class="blog-card-excerpt">Why one free client for PostgreSQL, MySQL, SQL Server, Oracle, SQLite and DynamoDB, with AI that knows your schema, replaces a separate tool for each database.</p>
+          </div>
+        </article>
+        <article class="blog-card">
+          <div>
+            <h2 class="blog-card-title"><a href="arduino-radar-model.html">Built a Working Radar Model Using Arduino Uno — A Hands‑On Science Demo!</a></h2>
+            <p class="blog-card-excerpt">How a working radar model built with an Arduino Uno, an ultrasonic sensor and a servo motor detects objects and calculates their distance.</p>
           </div>
         </article>
       </div>
@@ -241,7 +252,7 @@
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-left">
-        <span class="footer-logo"><img src="../images/astro-adept-ai-labs.png" alt="AstroAdept AI Labs" class="footer-logo-img"> AstroAdept AI Labs</span>
+        <span class="footer-logo"><img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="28" height="28" class="footer-logo-img"> AstroAdept AI Labs</span>
         <p>© 2026 AstroAdept AI Labs. All rights reserved.</p>
       </div>
       <div class="footer-links">

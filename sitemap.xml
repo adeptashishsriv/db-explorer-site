@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://astroadept.com/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://astroadept.com/products/</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://astroadept.com/products/db-explorer/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://astroadept.com/products/db-explorer/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://astroadept.com/products/satellite-tracker/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://astroadept.com/ai-tools/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://astroadept.com/mcp/</loc><lastmod>2026-12-28</lastmod></url>
@@ -11,7 +11,8 @@
   <url><loc>https://astroadept.com/contact/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://astroadept.com/privacy-policy.html</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://astroadept.com/data-deletion.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://astroadept.com/blog/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://astroadept.com/blog/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://astroadept.com/blog/query-dynamodb-with-partiql.html</loc><lastmod>2026-12-28</lastmod></url>
-  <url><loc>https://astroadept.com/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6</loc><lastmod>2026-05-10</lastmod></url>
+  <url><loc>https://astroadept.com/blog/why-db-explorer.html</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://astroadept.com/blog/arduino-radar-model.html</loc><lastmod>2026-12-29</lastmod></url>
 </urlset>

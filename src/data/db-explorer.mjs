@@ -25,14 +25,15 @@ export const links = {
   handbook: `${FILES}/USER_HANDBOOK.pdf/download`,
   java: 'https://adoptium.net/',
   partiqlGuide: '/blog/query-dynamodb-with-partiql.html',
-  whyPost: '/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6',
+  whyPost: '/blog/why-db-explorer.html',
+  radarPost: '/blog/arduino-radar-model.html',
   blog: '/blog/',
 };
 
 export const videoId = '_NXphANViKM';
 
 export const metaDescription =
-  'DB Explorer is a free, open source desktop SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI SQL generation, ER diagrams and a health dashboard.';
+  'Free, open source SQL client for Windows, macOS and Linux. Query PostgreSQL, MySQL, Oracle, SQL Server, SQLite and DynamoDB, with AI help and ER diagrams.';
 
 export const features = [
   { icon: 'sparkles', name: 'AI SQL Generator', text: 'Describe what you need in plain English. The AI knows your schema and writes ready-to-run SQL.', tag: 'OpenAI · Claude · DeepSeek · Gemini' },

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build a Working Radar Model with Arduino Uno</title>
+  <meta name="description" content="How a working radar model built with an Arduino Uno, an ultrasonic sensor and a servo motor detects objects and calculates their distance.">
+  <meta name="author" content="AstroAdept AI Labs">
+  <link rel="canonical" href="https://astroadept.com/blog/arduino-radar-model.html">
+  <meta property="og:title" content="Build a Working Radar Model with Arduino Uno">
+  <meta property="og:description" content="How a working radar model built with an Arduino Uno, an ultrasonic sensor and a servo motor detects objects and calculates their distance.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://astroadept.com/blog/arduino-radar-model.html">
+  <meta property="og:image" content="https://astroadept.com/images/brand/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Built a Working Radar Model Using Arduino Uno — A Hands‑On Science Demo!",
+  "description": "How a working radar model built with an Arduino Uno, an ultrasonic sensor and a servo motor detects objects and calculates their distance.",
+  "url": "https://astroadept.com/blog/arduino-radar-model.html",
+  "mainEntityOfPage": "https://astroadept.com/blog/arduino-radar-model.html",
+  "datePublished": "2026-05-03",
+  "inLanguage": "en",
+  "image": "https://astroadept.com/images/brand/og-default.png",
+  "author": {
+    "@type": "Organization",
+    "name": "AstroAdept AI Labs"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "AstroAdept AI Labs",
+    "@id": "https://astroadept.com/#organization",
+    "url": "https://astroadept.com/"
+  }
+}
+  </script>
+  <link rel="icon" type="image/png" href="../images/brand/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="32" height="32" class="nav-logo-img"> AstroAdept AI Labs
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">← Home</a></li>
+        <li><a href="/products/">Products</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="https://sourceforge.net/projects/db-explorer/files/latest/download" target="_blank" rel="noopener noreferrer" class="btn btn-nav">Download DB Explorer</a></li>
+        <li class="theme-switcher">
+          <button class="theme-btn" id="themeToggle" aria-label="Change theme" title="Change theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <div class="theme-dropdown" id="themeDropdown">
+            <button class="theme-option" data-theme="midnight"><span class="theme-swatch" style="background:#3b82f6"></span>Midnight</button>
+            <button class="theme-option" data-theme="ocean"><span class="theme-swatch" style="background:#0ea5e9"></span>Ocean Blue</button>
+            <button class="theme-option" data-theme="forest"><span class="theme-swatch" style="background:#22c55e"></span>Forest Green</button>
+            <button class="theme-option" data-theme="sunset"><span class="theme-swatch" style="background:#a855f7"></span>Sunset Purple</button>
+            <button class="theme-option" data-theme="rose"><span class="theme-swatch" style="background:#f43f5e"></span>Cherry Rose</button>
+            <button class="theme-option" data-theme="light"><span class="theme-swatch" style="background:#f8fafc; border:1px solid #cbd5e1"></span>Light</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+   <!-- Main content -->
+   <main style="padding-top: calc(var(--navbar-h, 72px) + 48px); padding-bottom: 80px;">
+     <div class="blog-post-container" id="blogPostContainer">
+<a href="index.html" class="blog-back-link">← Back to Blog</a>
+<article>
+<header class="blog-post-header">
+  <h1 class="blog-post-title">Built a Working Radar Model Using Arduino Uno — A Hands‑On Science Demo!</h1>
+  <div class="blog-post-meta">
+    <span class="blog-author blog-post-byline">AstroAdept AI Labs</span>
+    <time datetime="2026-05-03">May 3, 2026</time>
+    <span>2 min read</span>
+  </div>
+  <div class="blog-tags"><a class="blog-tag" href="index.html?tag=Arduino">Arduino</a><a class="blog-tag" href="index.html?tag=STEM">STEM</a><a class="blog-tag" href="index.html?tag=Electronics">Electronics</a><a class="blog-tag" href="index.html?tag=Radar">Radar</a><a class="blog-tag" href="index.html?tag=UltrasonicSensor">UltrasonicSensor</a><a class="blog-tag" href="index.html?tag=Microcontrollers">Microcontrollers</a><a class="blog-tag" href="index.html?tag=ScienceProjects">ScienceProjects</a><a class="blog-tag" href="index.html?tag=EngineeringLearning">EngineeringLearning</a><a class="blog-tag" href="index.html?tag=DIYTech">DIYTech</a></div>
+</header>
+<div class="blog-post-content">
+<p>Excited to share a small but powerful science project I recently worked on: a functional radar model built using an Arduino Uno, ultrasonic sensor, and servo motor.</p>
+<p>This model demonstrates the core principle behind real radar systems—detecting objects by sending waves, receiving reflections, and calculating distance.</p>
+
+<h2>🔍 How it Works</h2>
+<p>The ultrasonic sensor emits high‑frequency sound waves. When these waves hit an object, they bounce back to the sensor. Using the Time of Flight (ToF) method, the distance is calculated using the formula:</p>
+<p><strong>Distance = (Speed of Sound × Time Taken) / 2</strong></p>
+<p>To simulate radar scanning, a servo motor rotates the ultrasonic sensor across 180°, allowing it to sweep the environment just like a real radar dish.</p>
+
+<h2>🧠 Role of Arduino Uno</h2>
+<p>The Arduino Uno acts as the brain of the system:</p>
+<ul>
+<li>Controls the ultrasonic sensor</li>
+<li>Rotates the servo motor</li>
+<li>Processes timing data</li>
+<li>Computes distance</li>
+<li>Sends output to the display/serial monitor</li>
+</ul>
+<p>The entire logic is programmed and uploaded using the Arduino IDE.</p>
+
+<h2>🎯 Why This Project Matters</h2>
+<p>This model is a great way to understand:</p>
+<ul>
+<li>Fundamentals of radar technology</li>
+<li>Time of Flight measurement</li>
+<li>Microcontroller programming</li>
+<li>Real‑world sensor integration</li>
+<li>Basics of robotics and scanning systems</li>
+</ul>
+<p>Perfect for students, hobbyists, and anyone exploring embedded systems or electronics.</p>
+<p>If you'd like the code, circuit diagram, or a step‑by‑step guide, feel free to drop a comment. Happy to share and help others build it too!</p>
+</div>
+</article>
+<nav class="blog-post-nav" aria-label="Post navigation"><a class="blog-nav-next" href="why-db-explorer.html">Why DB Explorer? →</a></nav>
+     </div>
+   </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <span class="footer-logo"><img src="../images/brand/blog-logo.webp" alt="AstroAdept AI Labs" width="28" height="28" class="footer-logo-img"> AstroAdept AI Labs</span>
+        <p>© 2026 AstroAdept AI Labs. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://sourceforge.net/projects/db-explorer">SourceForge</a>
+        <a href="mailto:info@astroadept.com">Contact</a>
+        <a href="../privacy-policy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Inline JS: navbar, mobile menu, theme switcher ===== -->
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    // Theme switcher
+    var themeBtn = document.getElementById('themeToggle');
+    var themeDropdown = document.getElementById('themeDropdown');
+
+    themeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      themeDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function() {
+      themeDropdown.classList.remove('open');
+    });
+
+    themeDropdown.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+
+    document.querySelectorAll('.theme-option').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var theme = btn.dataset.theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('db-explorer-theme', theme);
+        themeDropdown.classList.remove('open');
+        document.querySelectorAll('.theme-option').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+
+    // Load saved theme on page load
+    (function() {
+      var saved = localStorage.getItem('db-explorer-theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+        var active = document.querySelector('.theme-option[data-theme="' + saved + '"]');
+        if (active) active.classList.add('active');
+      } else {
+        var def = document.querySelector('.theme-option[data-theme="midnight"]');
+        if (def) def.classList.add('active');
+      }
+    })();
+  </script>
+
+</body>
+</html>

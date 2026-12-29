@@ -34,5 +34,6 @@
 - [About](https://astroadept.com/about/) and [Contact](https://astroadept.com/contact/)
 - [Blog](https://astroadept.com/blog/): articles on databases and SQL
 - [How to Query DynamoDB with PartiQL from a Free Desktop Client](https://astroadept.com/blog/query-dynamodb-with-partiql.html): connection steps, PartiQL examples and avoiding full table scans
-- [Why DB Explorer?](https://astroadept.com/blog/post.html?slug=DVGKtOvVBOlQaMG9xZd6): the reasons for using one client across databases
+- [Why DB Explorer?](https://astroadept.com/blog/why-db-explorer.html): the reasons for using one client across databases
+- [Arduino radar model](https://astroadept.com/blog/arduino-radar-model.html): a hands-on project with an ultrasonic sensor and a servo motor
 - [Privacy policy](https://astroadept.com/privacy-policy.html)

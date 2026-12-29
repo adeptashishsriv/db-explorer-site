@@ -16,7 +16,7 @@ const explanations = [
 export default {
   path,
   updated: '2026-12-29',
-  title: 'Satellite Tracker: See the ISS and Bright Satellites Tonight | AstroAdept AI Labs',
+  title: 'Satellite Tracker: See the ISS and Satellites Tonight',
   description,
   styles: ['/assets/css/satellite-tracker.css'],
   scripts: [{ src: '/assets/js/satellite-tracker/app.js', module: true }],

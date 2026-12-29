@@ -32,7 +32,7 @@ assets/               CSS and browser JavaScript
 images/               brand/ and products/ are used by the new pages
 scripts/              build, serve, check-links
 tests/                Site tests, and the old home page used to check content was kept
-blog/                 Hand-written pages backed by Firebase (not generated)
+blog/                 Hand-written pages; new posts come from Firebase (not generated)
 ```
 
 Generated: `index.html`, `404.html`, `privacy-policy.html`, `data-deletion.html`, `sitemap.xml`, `llms.txt`, and the folders `about`, `ai-tools`, `contact`, `mcp`, `open-source`, `products`.
@@ -79,4 +79,5 @@ Do this on the same day as the upload. Moving old files to `/Archive` on SourceF
 ## More
 
 - [Deployment](docs/DEPLOYMENT.md)
+- Blog posts: posts written on the site are only readable with JavaScript. To give one its own page, copy `blog/why-db-explorer.html`, add it to `STATIC_PAGES` in `blog/js/blog.js`, to `blog/index.html` and to `src/lib/feeds.mjs`. Later edits must be made in that page.
 - Blog tests: `cd blog/tests && npm ci && npm test`
