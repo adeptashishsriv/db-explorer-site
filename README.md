@@ -62,6 +62,15 @@ Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor an
 
 `assets/data/satellite-countries.json` says which country or operator owns each satellite. Newly launched satellites are missing from the country filter until you run `npm run update:countries` (at most once every 2 hours).
 
+## Jewellery try-on demo
+
+`/jewellery-tryon/` is a hand-written, self-contained demo; the build does not touch it. Nothing on the site links to it yet, and it is not in the sitemap.
+
+- `pieces.js`: the sample catalogue, drawn in millimetres
+- `app.js`: photo, face detection, placement and controls. Set `SHOP_WHATSAPP` near the top to the shop's number.
+
+Photos are processed in the visitor's browser with MediaPipe Face Landmarker, loaded from jsDelivr and Google, and are never uploaded.
+
 ## Add an AI tool or MCP server
 
 Add an entry to `src/data/tools.mjs` or `src/data/mcp-servers.mjs`; each file has an example. The first entry replaces the Coming Soon section with cards, search and category filters.

@@ -1,0 +1,521 @@
+import { PIECES } from './pieces.js';
+
+// The shop's WhatsApp number with country code and no "+", e.g. '91XXXXXXXXXX'.
+// While it is empty, WhatsApp asks the visitor who to send the message to.
+const SHOP_WHATSAPP = '';
+
+const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const PUPIL_DISTANCE_MM = 62; // adult average; gives us pixels per millimetre
+const PHOTO_SIDE = 2400; // detail kept while looking for the face
+const MAX_SIDE = 1400; // size of the picture shown
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+const ctx = stage.getContext('2d');
+const pieces = [...PIECES];
+
+const state = {
+  base: null, // canvas holding the photo or the sample figure
+  fit: null, // where the ears and neck are
+  worn: { earring: 'jhumka', necklace: 'kundan-choker' },
+  adjust: null,
+  filter: 'all',
+  hidden: false,
+};
+
+const freshAdjust = () => ({
+  earring: { scale: 1, left: [0, 0], right: [0, 0] },
+  necklace: { scale: 1, at: [0, 0] },
+});
+const pieceOf = (type) => pieces.find((p) => p.id === state.worn[type]);
+const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+let sayTimer;
+function say(text, briefly = false) {
+  clearTimeout(sayTimer);
+  $('status').textContent = text;
+  if (briefly) sayTimer = setTimeout(() => { $('status').textContent = ''; }, 5000);
+}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+/* ---------- Sample figure ---------- */
+
+function sampleFigure() {
+  const c = makeCanvas(900, 1125);
+  const g = c.getContext('2d');
+  const fill = (colour, path) => { g.fillStyle = colour; g.beginPath(); path(); g.fill(); };
+  const oval = (x, y, rx, ry) => () => g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  const line = (colour, width, path) => {
+    g.strokeStyle = colour; g.lineWidth = width; g.lineCap = 'round'; g.beginPath(); path(); g.stroke();
+  };
+
+  g.fillStyle = '#1c7f7a';
+  g.fillRect(0, 0, 900, 1125);
+  fill('#2a9992', oval(450, 420, 400, 400));
+  fill('#1d0f12', oval(450, 330, 222, 250)); // hair
+  fill('#1d0f12', oval(450, 105, 105, 85)); // bun
+  fill('#b87450', () => { // neck and shoulders
+    g.moveTo(352, 560); g.lineTo(352, 735);
+    g.bezierCurveTo(330, 810, 130, 830, 70, 960);
+    g.lineTo(40, 1125); g.lineTo(860, 1125); g.lineTo(830, 960);
+    g.bezierCurveTo(770, 830, 570, 810, 548, 735);
+    g.lineTo(548, 560);
+  });
+  fill('#a5623f', () => { // shadow under the chin
+    g.moveTo(352, 600); g.lineTo(548, 600); g.lineTo(548, 690);
+    g.quadraticCurveTo(450, 790, 352, 690);
+  });
+  fill('#8c0f3f', () => { // blouse
+    g.moveTo(140, 872); g.quadraticCurveTo(230, 1085, 450, 1100);
+    g.quadraticCurveTo(670, 1085, 760, 872);
+    g.quadraticCurveTo(815, 910, 830, 960);
+    g.lineTo(870, 1125); g.lineTo(30, 1125); g.lineTo(70, 960);
+    g.quadraticCurveTo(85, 910, 140, 872);
+  });
+  line('#ffc23d', 7, () => { g.moveTo(140, 872); g.quadraticCurveTo(230, 1085, 450, 1100); g.quadraticCurveTo(670, 1085, 760, 872); });
+  fill('#b87450', oval(268, 452, 24, 50));
+  fill('#b87450', oval(632, 452, 24, 50));
+  fill('#c98460', () => { // face
+    g.moveTo(268, 390);
+    g.bezierCurveTo(262, 190, 638, 190, 632, 390);
+    g.bezierCurveTo(636, 545, 555, 678, 450, 680);
+    g.bezierCurveTo(345, 678, 264, 545, 268, 390);
+  });
+  fill('#1d0f12', () => { // centre-parted hair
+    g.moveTo(450, 205); g.bezierCurveTo(400, 285, 290, 300, 262, 440);
+    g.bezierCurveTo(215, 250, 330, 140, 450, 150);
+    g.bezierCurveTo(570, 140, 685, 250, 638, 440);
+    g.bezierCurveTo(610, 300, 500, 285, 450, 205);
+  });
+  for (const s of [-1, 1]) {
+    const x = 450 + s * 82;
+    line('#2a1512', 9, () => { g.moveTo(x - s * 40, 392); g.quadraticCurveTo(x + s * 5, 366, x + s * 46, 392); });
+    fill('#fffaf5', () => { g.moveTo(x - 38, 432); g.quadraticCurveTo(x, 402, x + 38, 432); g.quadraticCurveTo(x, 456, x - 38, 432); });
+    fill('#2a1512', oval(x, 430, 14, 15));
+    fill('#fff', oval(x - 4, 425, 4, 4));
+    line('#1d0f12', 6, () => { g.moveTo(x - 38, 432); g.quadraticCurveTo(x, 400, x + 38, 432); });
+  }
+  line('#a5623f', 6, () => { g.moveTo(428, 535); g.quadraticCurveTo(450, 550, 472, 535); });
+  fill('#a8203f', () => {
+    g.moveTo(398, 596); g.quadraticCurveTo(428, 576, 450, 588); g.quadraticCurveTo(472, 576, 502, 596);
+    g.quadraticCurveTo(450, 640, 398, 596);
+  });
+  fill('#a80f4c', oval(450, 345, 9, 9));
+
+  return {
+    base: c,
+    fit: { mm: 164 / PUPIL_DISTANCE_MM, angle: 0, left: [262, 500], right: [638, 500], neck: [450, 745], showLeft: true, showRight: true, neckScale: 0.72 },
+  };
+}
+
+/* ---------- Finding the face ---------- */
+
+let landmarkerPromise;
+function getLandmarker() {
+  landmarkerPromise ??= (async () => {
+    const { FaceLandmarker, FilesetResolver } = await import(`${VISION}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+    return FaceLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', numFaces: 1,
+    });
+  })();
+  landmarkerPromise.catch(() => { landmarkerPromise = undefined; }); // let the next photo retry
+  return landmarkerPromise;
+}
+
+function fitFromLandmarks(points, w, h) {
+  const at = (i) => [points[i].x * w, points[i].y * h];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const pupilA = at(468), pupilB = at(473);
+  const angle = Math.atan2(pupilB[1] - pupilA[1], pupilB[0] - pupilA[0]);
+  const mm = dist(pupilA, pupilB) / PUPIL_DISTANCE_MM;
+  // "right" and "down" along the tilt of the head
+  const move = (p, right, down) => [
+    p[0] + (Math.cos(angle) * right - Math.sin(angle) * down) * mm,
+    p[1] + (Math.sin(angle) * right + Math.cos(angle) * down) * mm,
+  ];
+  const nose = at(1), sideA = at(234), sideB = at(454);
+  const turn = dist(nose, sideA) / dist(nose, sideB);
+  const chin = at(152);
+  return {
+    mm, angle, neckScale: 1,
+    left: move(at(132), -3, 2),
+    right: move(at(361), 3, 2),
+    // The body usually stays upright when the head tilts, so go straight down from the chin.
+    neck: [chin[0], chin[1] + 42 * mm],
+    showLeft: turn > 0.4,
+    showRight: turn < 2.5,
+  };
+}
+
+function guessFit(w, h) {
+  const mm = (w * 0.16) / PUPIL_DISTANCE_MM;
+  return { mm, angle: 0, neckScale: 1, left: [w * 0.33, h * 0.45], right: [w * 0.67, h * 0.45], neck: [w * 0.5, h * 0.68], showLeft: true, showRight: true };
+}
+
+// Head and shoulders only, so the jewellery is large enough to judge.
+function cropToBust(base, fit) {
+  const { mm } = fit;
+  const eyesY = (fit.left[1] + fit.right[1]) / 2;
+  const x0 = Math.max(0, fit.neck[0] - 190 * mm), x1 = Math.min(base.width, fit.neck[0] + 190 * mm);
+  const y0 = Math.max(0, eyesY - 215 * mm), y1 = Math.min(base.height, fit.neck[1] + 185 * mm);
+  const k = Math.min(1, MAX_SIDE / Math.max(x1 - x0, y1 - y0));
+  const out = makeCanvas((x1 - x0) * k, (y1 - y0) * k);
+  out.getContext('2d').drawImage(base, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
+  const shift = ([x, y]) => [(x - x0) * k, (y - y0) * k];
+  return { base: out, fit: { ...fit, mm: mm * k, left: shift(fit.left), right: shift(fit.right), neck: shift(fit.neck) } };
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+
+function shrink(img, max) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = makeCanvas(w * k, h * k);
+  c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+let photoTurn = 0;
+async function usePhoto(file) {
+  const turn = ++photoTurn;
+  say('Opening your photo…');
+  let base;
+  try {
+    base = shrink(await loadImage(file), PHOTO_SIDE);
+  } catch {
+    if (turn === photoTurn) say('That file could not be opened. Try a JPG or PNG photo.');
+    return;
+  }
+  if (turn !== photoTurn) return;
+
+  say('Finding your face… the first photo takes a little longer.');
+  let fit, message, placed = false;
+  try {
+    const result = (await getLandmarker()).detect(base);
+    const face = result.faceLandmarks[0];
+    if (face) {
+      fit = fitFromLandmarks(face, base.width, base.height);
+      message = fit.neck[1] > base.height * 0.95
+        ? 'Your neck is out of the picture. Use a photo that shows your shoulders to see necklaces.'
+        : 'Drag a piece if it needs nudging into place.';
+      placed = fit.neck[1] <= base.height * 0.95;
+      ({ base, fit } = cropToBust(base, fit));
+    } else {
+      message = 'No face found. Drag each piece into place, or try a clear, front-facing photo.';
+    }
+  } catch (err) {
+    console.error(err);
+    message = 'Automatic placement did not load. Drag each piece into place yourself.';
+  }
+  if (turn !== photoTurn) return;
+  if (!fit) base = shrink(base, MAX_SIDE);
+  state.base = base;
+  state.fit = fit ?? guessFit(base.width, base.height);
+  resetAdjust();
+  say(message, placed);
+}
+
+/* ---------- Drawing ---------- */
+
+function drawPiece(c, piece) {
+  if (piece.image) c.drawImage(piece.image, -piece.w / 2, 0, piece.w, piece.h);
+  else piece.draw(c);
+}
+
+function placements() {
+  const { fit, adjust } = state;
+  const list = [];
+  const earring = pieceOf('earring'), necklace = pieceOf('necklace');
+  if (necklace) {
+    const a = adjust.necklace;
+    list.push({ type: 'necklace', piece: necklace, x: fit.neck[0], y: fit.neck[1], offset: a.at, scale: fit.mm * fit.neckScale * a.scale, angle: 0 });
+  }
+  if (earring) {
+    const a = adjust.earring;
+    // Earrings hang straight down whatever the tilt of the head.
+    for (const side of ['left', 'right']) {
+      if (!fit[side === 'left' ? 'showLeft' : 'showRight']) continue;
+      list.push({ type: 'earring', piece: earring, x: fit[side][0], y: fit[side][1], offset: a[side], scale: fit.mm * a.scale, angle: 0 });
+    }
+  }
+  return list.map((p) => ({ ...p, x: p.x + p.offset[0], y: p.y + p.offset[1] }));
+}
+
+function render() {
+  const { base } = state;
+  if (stage.width !== base.width || stage.height !== base.height) {
+    stage.width = base.width;
+    stage.height = base.height;
+  }
+  ctx.drawImage(base, 0, 0);
+  if (state.hidden) return;
+  const layer = makeCanvas(base.width, base.height);
+  const l = layer.getContext('2d');
+  for (const p of placements()) {
+    l.save();
+    l.translate(p.x, p.y);
+    l.scale(p.scale, p.scale);
+    drawPiece(l, p.piece);
+    l.restore();
+  }
+  ctx.save();
+  ctx.shadowColor = 'rgba(40,12,5,.5)';
+  ctx.shadowBlur = 3 * state.fit.mm;
+  ctx.shadowOffsetY = 1.4 * state.fit.mm;
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+}
+
+function resetAdjust() {
+  state.adjust = freshAdjust();
+  for (const type of ['earring', 'necklace']) {
+    $(`${type}Size`).value = 100;
+    $(`${type}Out`).textContent = '100%';
+  }
+  render();
+}
+
+/* ---------- Dragging ---------- */
+
+const toCanvas = (e) => {
+  const r = stage.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * stage.width, ((e.clientY - r.top) / r.height) * stage.height];
+};
+
+let drag;
+stage.addEventListener('pointerdown', (e) => {
+  if (state.hidden) return;
+  const [x, y] = toCanvas(e);
+  const pad = 8 * state.fit.mm;
+  const hit = placements().reverse().find((p) => {
+    const b = boundsOf(p.piece);
+    return x > p.x + b.x * p.scale - pad && x < p.x + (b.x + b.w) * p.scale + pad
+      && y > p.y + b.y * p.scale - pad && y < p.y + (b.y + b.h) * p.scale + pad;
+  });
+  if (!hit) return;
+  drag = { offset: hit.offset, start: [x, y], from: [...hit.offset] };
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const [x, y] = toCanvas(e);
+  drag.offset[0] = drag.from[0] + x - drag.start[0];
+  drag.offset[1] = drag.from[1] + y - drag.start[1];
+  render();
+});
+const endDrag = () => { drag = undefined; stage.classList.remove('dragging'); };
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+/* ---------- Catalogue ---------- */
+
+// The area a piece really covers, in mm, measured from its drawing.
+function measure(piece) {
+  if (piece.image) return { x: -piece.w / 2, y: 0, w: piece.w, h: piece.h };
+  const k = 3, ox = 70, oy = 20;
+  const c = makeCanvas(140 * k, 200 * k);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.scale(k, k);
+  g.translate(ox, oy);
+  drawPiece(g, piece);
+  const { data } = g.getImageData(0, 0, c.width, c.height);
+  let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0;
+  for (let i = 3; i < data.length; i += 4) {
+    if (!data[i]) continue;
+    const n = (i - 3) / 4, x = n % c.width, y = (n / c.width) | 0;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return { x: x0 / k - ox, y: y0 / k - oy, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
+}
+const boundsOf = (piece) => (piece.bounds ??= measure(piece));
+
+function thumbnail(piece) {
+  const c = makeCanvas(360, 360);
+  const g = c.getContext('2d');
+  const b = boundsOf(piece);
+  const k = 300 / Math.max(b.w, b.h);
+  g.translate(180, 180);
+  g.scale(k, k);
+  g.translate(-b.x - b.w / 2, -b.y - b.h / 2);
+  drawPiece(g, piece);
+  return c;
+}
+
+function drawGrid() {
+  $('grid').replaceChildren(...pieces.filter((p) => state.filter === 'all' || p.type === state.filter).map((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'piece';
+    b.dataset.id = p.id;
+    b.setAttribute('aria-pressed', String(state.worn[p.type] === p.id));
+    const add = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      if (cls) el.className = cls;
+      b.append(el);
+    };
+    b.append(p.thumb ??= thumbnail(p));
+    add('b', p.name);
+    add('span', p.detail);
+    if (p.weight) add('span', `${p.weight} g`);
+    if (p.price) add('span', rupees(p.price), 'price');
+    return b;
+  }));
+}
+
+function refresh() {
+  document.querySelectorAll('.piece').forEach((b) => {
+    b.setAttribute('aria-pressed', String(Object.values(state.worn).includes(b.dataset.id)));
+  });
+  const worn = ['earring', 'necklace'].map(pieceOf).filter(Boolean);
+  const names = worn.map((p) => p.name).join(' + ');
+  const total = worn.every((p) => p.price) ? worn.reduce((sum, p) => sum + p.price, 0) : 0;
+  $('summary').textContent = worn.length ? names + (total ? `, ${rupees(total)}` : '') : 'Tap a piece to try it on.';
+  const text = worn.length
+    ? `Hello, I tried on ${names} on ${location.host}${location.pathname}. Can you tell me more?`
+    : 'Hello, I have a question about your jewellery.';
+  $('ask').href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  render();
+}
+
+function setHidden(hidden) {
+  state.hidden = hidden;
+  $('compare').setAttribute('aria-pressed', String(hidden));
+  $('compare').textContent = hidden ? 'Show jewellery' : 'Hide jewellery';
+}
+
+$('grid').addEventListener('click', (e) => {
+  const id = e.target.closest('.piece')?.dataset.id;
+  if (!id) return;
+  const { type } = pieces.find((p) => p.id === id);
+  state.worn[type] = state.worn[type] === id ? null : id; // tap again to take it off
+  setHidden(false);
+  refresh();
+});
+
+document.querySelector('.filters').addEventListener('click', (e) => {
+  const chosen = e.target.dataset.filter;
+  if (!chosen) return;
+  state.filter = chosen;
+  document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === chosen)));
+  drawGrid();
+});
+
+/* ---------- Controls ---------- */
+
+$('photo').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) usePhoto(file);
+});
+
+for (const type of ['earring', 'necklace']) {
+  $(`${type}Size`).addEventListener('input', (e) => {
+    state.adjust[type].scale = e.target.value / 100;
+    $(`${type}Out`).textContent = `${e.target.value}%`;
+    render();
+  });
+}
+$('reset').addEventListener('click', resetAdjust);
+$('compare').addEventListener('click', () => { setHidden(!state.hidden); render(); });
+$('save').addEventListener('click', () => {
+  stage.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jewellery-try-on.jpg';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }, 'image/jpeg', 0.92);
+});
+
+/* ---------- Adding a real piece ---------- */
+
+// Clears the plain background by spreading in from the edges, then trims to the piece.
+function cutOut(c) {
+  const { width: w, height: h } = c;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1];
+  const bg = [0, 1, 2].map((k) => corners.reduce((s, i) => s + d[i * 4 + k], 0) / 4);
+  const seen = new Uint8Array(w * h), queue = [];
+  const visit = (i) => {
+    if (seen[i]) return;
+    seen[i] = 1;
+    const o = i * 4;
+    if (d[o + 3] < 20 || Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) < 48) queue.push(i);
+  };
+  for (let x = 0; x < w; x++) { visit(x); visit((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { visit(y * w); visit(y * w + w - 1); }
+  while (queue.length) {
+    const i = queue.pop(), x = i % w;
+    d[i * 4 + 3] = 0;
+    if (x > 0) visit(i - 1);
+    if (x < w - 1) visit(i + 1);
+    if (i >= w) visit(i - w);
+    if (i < w * (h - 1)) visit(i + w);
+  }
+  let x0 = w, x1 = -1, y0 = h, y1 = -1, kept = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (!d[i * 4 + 3]) continue;
+    const x = i % w, y = (i / w) | 0;
+    kept++;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (kept < w * h * 0.002 || kept > w * h * 0.95) return null;
+  g.putImageData(img, 0, 0);
+  const out = makeCanvas(x1 - x0 + 1, y1 - y0 + 1);
+  out.getContext('2d').drawImage(c, -x0, -y0);
+  return out;
+}
+
+const dialog = $('pieceDialog');
+$('addPiece').addEventListener('click', () => { $('pieceError').textContent = ''; dialog.showModal(); });
+$('pieceCancel').addEventListener('click', () => dialog.close());
+$('pieceType').addEventListener('change', (e) => { $('pieceWidth').value = e.target.value === 'earring' ? 20 : 112; });
+$('pieceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  let image;
+  try {
+    image = cutOut(shrink(await loadImage($('pieceFile').files[0]), 900));
+  } catch {
+    $('pieceError').textContent = 'That file could not be opened. Try a JPG or PNG photo.';
+    return;
+  }
+  if (!image) {
+    $('pieceError').textContent = 'The piece could not be separated from its background. Try plain white paper and even light.';
+    return;
+  }
+  const w = Number($('pieceWidth').value);
+  const type = $('pieceType').value;
+  const piece = { id: `own-${Date.now()}`, type, name: $('pieceName').value.trim() || 'My piece', detail: `Your piece, ${w} mm wide`, w, h: (w * image.height) / image.width, image };
+  pieces.unshift(piece);
+  state.worn[type] = piece.id;
+  setHidden(false);
+  drawGrid();
+  refresh();
+  e.target.reset();
+  dialog.close();
+});
+
+/* ---------- Start ---------- */
+
+Object.assign(state, sampleFigure(), { adjust: freshAdjust() });
+drawGrid();
+refresh();
+say('Sample figure. Add your photo to see the pieces on you.', true);
