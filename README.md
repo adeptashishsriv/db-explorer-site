@@ -49,6 +49,17 @@ The product then appears in the catalog, the category filter, the Products menu,
 - `category`: Developer Tools, AI Applications, Education, Creative Tools, Productivity, MCP Servers or Other
 - For a page on this site, set `internalUrl`, create `src/pages/<name>.mjs`, and list it in `src/pages/index.mjs`. Otherwise set `externalUrl`.
 
+## Satellite Tracker
+
+`/products/satellite-tracker/` runs entirely in the visitor's browser. The page is `src/pages/satellite-tracker.mjs` and the scripts are in `assets/js/satellite-tracker/`:
+
+- `orbit.js`: positions and visible passes, covered by `npm test`
+- `globe.js`: the canvas globe
+- `app.js`: the page itself
+- `sgp4.js`: orbit model, bundled from [satellite.js](https://github.com/shashwatak/satellite-js) 7.2.0 (MIT)
+
+Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor and kept for 6 hours. CelesTrak blocks clients that download more than once every 2 hours, so do not shorten that much. `assets/data/cities.json` comes from GeoNames (CC BY 4.0, credited on the page) and `globe.json` from Natural Earth.
+
 ## Add an AI tool or MCP server
 
 Add an entry to `src/data/tools.mjs` or `src/data/mcp-servers.mjs`; each file has an example. The first entry replaces the Coming Soon section with cards, search and category filters.

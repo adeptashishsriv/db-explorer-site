@@ -165,6 +165,8 @@ main:focus { outline: none; }
 
 /* ---------- Cards ---------- */
 .card-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+/* Four cards sit in two rows of two instead of leaving one alone. */
+@media (min-width: 760px) { .card-grid:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }
 .card { display: flex; flex-direction: column; overflow: hidden; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s, box-shadow .2s; }
 .card:hover { border-color: #b6c5dc; box-shadow: 0 14px 34px rgb(11 17 32 / .08); }
 .card[hidden] { display: none; }

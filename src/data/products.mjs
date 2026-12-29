@@ -113,6 +113,38 @@ export const products = validate('product', [
     documentationUrl: null,
     openSource: null,
   },
+  {
+    id: 'satellite-tracker',
+    name: 'Satellite Tracker',
+    slug: 'satellite-tracker',
+    category: 'Education',
+    subcategory: 'Space',
+    type: 'Web application',
+    status: 'Beta',
+    featured: true,
+    shortDescription:
+      'A free tool that shows which satellites you can see from your city, including the International Space Station, and where to look.',
+    detailedDescription:
+      'Choose a city to get viewing times, directions and a sky chart for each pass, and follow about 150 bright satellites on a live globe. Short notes explain what you are seeing. It runs in the browser, with no account.',
+    features: [
+      'Viewing times and directions for your city',
+      'Live globe with about 150 satellites',
+      'Sky chart for every pass',
+      'Plain explanations of how orbits work',
+    ],
+    image: {
+      src: '/images/products/satellite-tracker-800.webp',
+      alt: 'Satellite Tracker showing the next space station pass over Toronto beside a globe with live satellites',
+      width: 800,
+      height: 420,
+    },
+    internalUrl: '/products/satellite-tracker/',
+    externalUrl: null,
+    repositoryUrl: null,
+    downloadUrl: null,
+    documentationUrl: null,
+    openSource: null,
+  },
 ]);
 
 export const featuredProducts = products.filter((p) => p.featured);

@@ -9,6 +9,7 @@ import { products, productHref } from '../src/data/products.mjs';
 import { faq, release } from '../src/data/db-explorer.mjs';
 import { toolsCatalog } from '../src/pages/ai-tools.mjs';
 import { mcpCatalog } from '../src/pages/mcp.mjs';
+import * as orbit from '../assets/js/satellite-tracker/orbit.js';
 
 const files = render();
 const generated = [...files].filter(([f]) => f.endsWith('.html'));
@@ -194,4 +195,40 @@ test('empty tool and MCP catalogs say coming soon; entries become searchable car
   assert.match(tools, /href="https:\/\/tools\.astroadept\.com\/t"/);
   const server = validate('mcpServer', [{ id: 's', name: 'Sample', description: 'Does things', category: 'Data', status: 'Beta', version: '0.1.0', capabilities: ['Tools'], authentication: 'OAuth 2.1', endpointUrl: 'https://mcp.astroadept.com/s', documentationUrl: null, repositoryUrl: null }]);
   for (const text of ['0.1.0', 'OAuth 2.1', 'https://mcp.astroadept.com/s', 'badge-beta']) assert.ok(mcpCatalog(server).includes(text), text);
+});
+
+// The space station's orbit on 2026-12-29, from CelesTrak.
+const stationRecord = {"OBJECT_NAME": "ISS (ZARYA)", "OBJECT_ID": "1998-067A", "EPOCH": "2026-12-29T10:36:28.315296", "MEAN_MOTION": 15.50043346, "ECCENTRICITY": 0.0006433, "INCLINATION": 51.6327, "RA_OF_ASC_NODE": 53.6515, "ARG_OF_PERICENTER": 180.3438, "MEAN_ANOMALY": 179.7547, "EPHEMERIS_TYPE": 0, "CLASSIFICATION_TYPE": "U", "NORAD_CAT_ID": 25544, "ELEMENT_SET_NO": 999, "REV_AT_EPOCH": 60202, "BSTAR": 0.00010797, "MEAN_MOTION_DOT": 5.721e-05, "MEAN_MOTION_DDOT": 0};
+const stationTime = 1798561268000;
+
+test('satellite tracker: the station is where an independent tracker put it', () => {
+  const [station] = orbit.loadSatellites([stationRecord], stationTime);
+  const ground = orbit.groundPoint(orbit.stateAt(station, stationTime).position, stationTime);
+  // Reading from wheretheiss.at at the same second.
+  assert.ok(Math.abs(ground.lat - -49.8882) < 0.05, `latitude ${ground.lat}`);
+  assert.ok(Math.abs(ground.lon - -41.8063) < 0.05, `longitude ${ground.lon}`);
+  assert.ok(Math.abs(ground.altitude - 432.5) < 1, `altitude ${ground.altitude}`);
+});
+
+test('satellite tracker: every listed pass is dark, sunlit and above the horizon', () => {
+  const [station] = orbit.loadSatellites([stationRecord], stationTime);
+  const toronto = { lat: 43.7, lon: -79.42 };
+  const passes = orbit.visiblePasses(station, toronto, orbit.nightFrames(toronto, stationTime, 240));
+  assert.ok(passes.length > 0);
+  for (const pass of passes) {
+    assert.ok(pass.end > pass.start && pass.end - pass.start < 12 * 60000);
+    for (const view of pass.path) assert.ok(view.sunlit && view.dark && view.elevation >= orbit.MIN_ELEVATION - 0.01);
+    assert.ok(pass.peak.elevation >= Math.max(pass.first.elevation, pass.last.elevation));
+  }
+  // Midsummer nights in Tromso are never dark.
+  const tromso = { lat: 69.65, lon: 18.96 };
+  assert.equal(orbit.nightFrames(tromso, Date.UTC(2027, 5, 21), 24).length, 0);
+});
+
+test('satellite tracker: city data is complete', () => {
+  const { zones, cities } = JSON.parse(readFileSync(join(root, 'assets/data/cities.json'), 'utf8'));
+  for (const [name, country, , lat, lon, zone] of cities) {
+    assert.ok(name && /^[A-Z]{2}$/.test(country) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && zones[zone], name);
+  }
+  for (const zone of zones) new Intl.DateTimeFormat('en', { timeZone: zone });
 });

@@ -7,6 +7,7 @@
 - [DB Explorer](https://astroadept.com/products/db-explorer/): A free, open-source database management tool designed to simplify database exploration, SQL development, and database administration.
 - [Sur Sangam Sangeet Kala Kendra](https://sursangamsangeet.com/): A digital platform for an Indian classical music school, helping students explore music education, courses, and cultural learning opportunities.
 - [Toran Cards](https://torancards.com/): A digital invitation platform focused on creating and personalizing invitation cards for special occasions.
+- [Satellite Tracker](https://astroadept.com/products/satellite-tracker/): A free tool that shows which satellites you can see from your city, including the International Space Station, and where to look.
 
 ## DB Explorer facts
 
