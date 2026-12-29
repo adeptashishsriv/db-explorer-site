@@ -60,6 +60,8 @@ The product then appears in the catalog, the category filter, the Products menu,
 
 Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor and kept for 6 hours. CelesTrak blocks clients that download more than once every 2 hours, so do not shorten that much. `assets/data/cities.json` comes from GeoNames (CC BY 4.0, credited on the page) and `globe.json` from Natural Earth.
 
+`assets/data/satellite-countries.json` says which country or operator owns each satellite. Newly launched satellites are missing from the country filter until you run `npm run update:countries` (at most once every 2 hours).
+
 ## Add an AI tool or MCP server
 
 Add an entry to `src/data/tools.mjs` or `src/data/mcp-servers.mjs`; each file has an example. The first entry replaces the Coming Soon section with cards, search and category filters.

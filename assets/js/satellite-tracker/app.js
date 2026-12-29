@@ -1,15 +1,15 @@
 // Satellite Tracker page: loads orbit data, then fills in the globe and the
 // list of passes. Everything is calculated here in the browser, and the chosen
 // location is only kept in this browser's local storage.
-import { EARTH_KM, brightness, compass, groundPoint, isSunlit, loadSatellites, look, nightFrames, stateAt, sunDirection, toEarthFixed, visiblePasses } from './orbit.js';
+import { BRIGHT_GROUP, EARTH_KM, MORE_GROUPS, brightness, compass, groundPoint, isSunlit, loadSatellites, look, nightFrames, stateAt, sunDirection, toEarthFixed, visiblePasses } from './orbit.js';
 import { createGlobe } from './globe.js';
 
-const ORBITS_URL = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json';
+const orbitsUrl = (group) => `https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=json`;
 // CelesTrak asks for no more than one download every two hours. Orbits this
 // fresh are accurate to seconds, and after two weeks they are not worth using.
 const FRESH_MS = 6 * 3600000;
 const USABLE_MS = 14 * 86400000;
-const ORBITS_KEY = 'satellite-tracker-orbits';
+const orbitsKey = (group) => (group === BRIGHT_GROUP ? 'satellite-tracker-orbits' : `satellite-tracker-orbits-${group}`);
 const PLACE_KEY = 'satellite-tracker-place';
 const PAGE_SIZE = 12;
 const ISS = 25544;
@@ -34,6 +34,12 @@ const store = {
 };
 
 let satellites = [];
+// Satellites from the other lists, once someone has asked for a country.
+let more = null;
+let owners = {};
+let country = '';
+// What the globe and the satellite menu show.
+let listed = [];
 let place = null;
 let selected = ISS;
 let passes = { day: [], stations: [] };
@@ -80,16 +86,16 @@ const height = (degrees) => {
 const coordinates = (lat, lon) => `${Math.abs(lat).toFixed(1)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(1)}° ${lon < 0 ? 'W' : 'E'}`;
 
 // ---------- Orbit data ----------
-async function loadOrbits() {
-  const saved = store.get(ORBITS_KEY);
+async function loadOrbits(group = BRIGHT_GROUP) {
+  const saved = store.get(orbitsKey(group));
   const age = saved ? Date.now() - saved.savedAt : Infinity;
   if (age < FRESH_MS) return { ...saved, stale: false };
   try {
-    const response = await fetch(ORBITS_URL, { signal: AbortSignal.timeout(20000) });
+    const response = await fetch(orbitsUrl(group), { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`CelesTrak answered ${response.status}`);
     const records = await response.json();
     const fresh = { savedAt: Date.now(), records };
-    store.set(ORBITS_KEY, fresh);
+    store.set(orbitsKey(group), fresh);
     return { ...fresh, stale: false };
   } catch (error) {
     if (age < USABLE_MS) return { ...saved, stale: true };
@@ -101,8 +107,10 @@ async function loadOrbits() {
 const globe = createGlobe($('st-globe'), { onSelect: (id) => select(id) });
 const scaled = (position, ms) => toEarthFixed(position, ms).map((v) => v / EARTH_KM);
 
+const current = () => listed.find((s) => s.id === selected);
+
 function drawTrack() {
-  const satellite = satellites.find((s) => s.id === selected);
+  const satellite = current();
   const now = Date.now();
   const track = [];
   for (let i = 0; i <= 180; i++) {
@@ -116,13 +124,13 @@ function drawTrack() {
 function tick() {
   const now = Date.now();
   const sun = sunDirection(now);
-  const positions = satellites.flatMap((s) => {
+  const positions = listed.flatMap((s) => {
     const state = stateAt(s, now);
     return state ? [{ id: s.id, known: s.known, label: s.short ?? s.name, position: scaled(state.position, now), sunlit: isSunlit(state.position, sun) }] : [];
   });
   globe.update({ satellites: positions, sun: toEarthFixed(sun, now), selected, place });
 
-  const satellite = satellites.find((s) => s.id === selected);
+  const satellite = current();
   const state = stateAt(satellite, now);
   if (!state) return;
   const ground = groundPoint(state.position, now);
@@ -135,15 +143,18 @@ function tick() {
 }
 
 function select(id, { scroll = false } = {}) {
+  // The passes below include every country, so the filter may need clearing.
+  if (!listed.some((s) => s.id === id)) showCountry('');
   selected = id;
-  const satellite = satellites.find((s) => s.id === id);
+  const satellite = current();
   $('st-select').value = String(id);
   $('st-about').textContent = satellite.about;
   const now = Date.now();
   const state = stateAt(satellite, now);
   if (state) {
     const { lat, lon } = groundPoint(state.position, now);
-    globe.lookAt(lon, lat);
+    const a = satellite.satrec.a * (1 + satellite.satrec.ecco);
+    globe.lookAt(lon, lat, a > 1.6 ? a : 1);
   }
   drawTrack();
   tick();
@@ -152,13 +163,77 @@ function select(id, { scroll = false } = {}) {
 
 function fillSelect() {
   const counts = {};
-  for (const s of satellites) counts[s.name] = (counts[s.name] ?? 0) + 1;
+  for (const s of listed) counts[s.name] = (counts[s.name] ?? 0) + 1;
   const option = (s) => el('option', { value: s.id }, counts[s.name] > 1 ? `${s.name} (${s.id})` : s.name);
-  const byName = [...satellites].sort((a, b) => a.name.localeCompare(b.name));
-  $('st-select').replaceChildren(
-    el('optgroup', { label: 'Best known' }, ...byName.filter((s) => s.known).map(option)),
-    el('optgroup', { label: 'Other bright objects' }, ...byName.filter((s) => !s.known).map(option)),
-  );
+  const byName = [...listed].sort((a, b) => a.name.localeCompare(b.name));
+  const groups = [
+    ['Best known', byName.filter((s) => s.known)],
+    [country ? 'Bright enough to see' : 'Other bright objects', byName.filter((s) => !s.known && s.bright)],
+    ['Too faint to see', byName.filter((s) => !s.bright)],
+  ];
+  $('st-select').replaceChildren(...groups.filter(([, items]) => items.length).map(([label, items]) => el('optgroup', { label }, ...items.map(option))));
+}
+
+// ---------- Countries ----------
+/** Fills the globe and the menu for a country, or with every bright satellite. */
+function showCountry(name) {
+  country = name;
+  $('st-country').value = name;
+  $('st-country-status').textContent = '';
+  const ids = new Set(owners[name]);
+  listed = name ? [...satellites, ...(more ?? [])].filter((s) => ids.has(s.id)) : satellites;
+  fillSelect();
+}
+
+async function loadMore() {
+  if (more) return true;
+  const results = await Promise.allSettled(MORE_GROUPS.map((group) => loadOrbits(group)));
+  const records = new Map(results.flatMap((r) => (r.status === 'fulfilled' ? r.value.records : [])).map((r) => [r.NORAD_CAT_ID, r]));
+  for (const s of satellites) records.delete(s.id);
+  const found = loadSatellites([...records.values()], Date.now(), false);
+  const complete = results.every((r) => r.status === 'fulfilled');
+  // Kept only when complete, so choosing a country again retries the rest.
+  if (complete) more = found;
+  return complete || found;
+}
+
+async function chooseCountry(name) {
+  const note = $('st-country-status');
+  if (!name) {
+    showCountry('');
+    select(satellites.some((s) => s.id === ISS) ? ISS : satellites[0].id);
+    return;
+  }
+  note.textContent = `Loading satellites from ${name}…`;
+  const result = await loadMore();
+  // Someone may have picked another country while this was loading.
+  if ($('st-country').value !== name) return;
+  if (result !== true) more = result;
+  showCountry(name);
+  if (result !== true) more = null;
+  const missing = result === true ? '' : ' Some lists could not be loaded from CelesTrak, so satellites may be missing. Try again later.';
+  if (!listed.length) {
+    showCountry('');
+    select(selected);
+    note.textContent = `No satellites to show for ${name}.${missing}`;
+    return;
+  }
+  const first = [...listed].sort((a, b) => b.known - a.known || a.satrec.a - b.satrec.a)[0];
+  select(first.id);
+  const visible = listed.filter((s) => s.bright).length;
+  note.textContent = `${listed.length} ${listed.length === 1 ? 'object' : 'objects'}, ${visible || 'none'} bright enough to see without equipment.${missing}`;
+}
+
+async function loadCountries() {
+  try {
+    const response = await fetch('/assets/data/satellite-countries.json');
+    if (!response.ok) return;
+    owners = await response.json();
+  } catch {
+    return; // The filter stays hidden; everything else works without it.
+  }
+  $('st-country').append(...Object.keys(owners).map((name) => el('option', { value: name }, name)));
+  $('st-country-field').hidden = false;
 }
 
 // ---------- Passes ----------
@@ -462,6 +537,7 @@ $('st-more').addEventListener('click', () => {
   $('st-passes').querySelectorAll('summary')[next]?.focus();
 });
 $('st-select').addEventListener('change', (e) => select(Number(e.target.value)));
+$('st-country').addEventListener('change', (e) => chooseCountry(e.target.value));
 $('st-retry').addEventListener('click', start);
 
 // ---------- Start ----------
@@ -485,7 +561,8 @@ async function start() {
     }
     return;
   }
-  fillSelect();
+  showCountry('');
+  $('st-country').disabled = false;
   if (!satellites.some((s) => s.id === selected)) selected = satellites[0].id;
   select(selected);
   if (place) globe.lookAt(place.lon, place.lat);
@@ -507,4 +584,5 @@ const saved = store.get(PLACE_KEY);
 if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon) && saved.zone && saved.name) setPlace(saved);
 else render();
 fetch('/assets/data/globe.json').then((r) => r.json()).then(globe.setLand).catch(() => {});
+loadCountries();
 start();

@@ -35,6 +35,8 @@
 .st-key-place { --key: #fbbf24; }
 .st-panel { margin-top: 1.5rem; padding: 1.25rem; background: var(--navy-2); border: 1px solid var(--navy-line); border-radius: var(--radius); }
 .st-panel select { background: var(--navy); }
+#st-country-field { margin-bottom: 1.1rem; }
+#st-country-status:not(:empty) { margin-top: .5rem; }
 .st-panel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .9rem 1.2rem; margin-block: 1.2rem; }
 .st-panel dt { font-size: .88rem; color: var(--on-navy-muted); }
 .st-panel dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }

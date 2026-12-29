@@ -6,7 +6,7 @@ const legalPage = (file, updated, title, description) => ({
   updated,
   title,
   description,
-  body: () => `<section class="section"><div class="container legal prose">\n${readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8')}\n</div></section>`,
+  body: () => `<section class="section"><div class="container legal prose">\n${readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')}\n</div></section>`,
 });
 
 export const privacyPolicy = legalPage('privacy-policy.html', '2026-12-29', 'Privacy Policy | AstroAdept AI Labs', 'Privacy Policy for DB Explorer website and services.');

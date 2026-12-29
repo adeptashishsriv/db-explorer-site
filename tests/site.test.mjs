@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -225,10 +226,24 @@ test('satellite tracker: every listed pass is dark, sunlit and above the horizon
   assert.equal(orbit.nightFrames(tromso, Date.UTC(2027, 5, 21), 24).length, 0);
 });
 
+test('satellite tracker: each satellite belongs to one country, and India has its own', () => {
+  const countries = JSON.parse(readFileSync(join(root, 'assets/data/satellite-countries.json'), 'utf8'));
+  const ids = Object.values(countries).flat();
+  assert.equal(new Set(ids).size, ids.length);
+  // Cartosat-3, Astrosat, and the GSLV rocket body on the bright list.
+  for (const id of [44804, 40930, 54149]) assert.ok(countries.India.includes(id), String(id));
+});
+
 test('satellite tracker: city data is complete', () => {
   const { zones, cities } = JSON.parse(readFileSync(join(root, 'assets/data/cities.json'), 'utf8'));
   for (const [name, country, , lat, lon, zone] of cities) {
     assert.ok(name && /^[A-Z]{2}$/.test(country) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && zones[zone], name);
   }
   for (const zone of zones) new Intl.DateTimeFormat('en', { timeZone: zone });
+});
+
+test('satellite tracker: scripts have no syntax errors', () => {
+  for (const file of ['app', 'globe', 'orbit']) {
+    execFileSync(process.execPath, ['--check', join(root, `assets/js/satellite-tracker/${file}.js`)]);
+  }
 });

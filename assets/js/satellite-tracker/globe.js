@@ -12,6 +12,7 @@ export function createGlobe(canvas, { onSelect }) {
   let scene = { satellites: [], sun: [1, 0, 0], track: [], selected: null, place: null };
   let size = 0;
   let radius = 0;
+  let reach = 1;
   let onScreen = [];
   let queued = false;
 
@@ -110,9 +111,12 @@ export function createGlobe(canvas, { onSelect }) {
     }
   }
 
+  // Earth shrinks when the selected satellite is too far out to fit.
+  const fit = () => (radius = Math.min(size * 0.4, (size * 0.46) / reach));
+
   new ResizeObserver(() => {
     size = canvas.clientWidth;
-    radius = size * 0.4;
+    fit();
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = canvas.height = Math.round(size * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -134,7 +138,8 @@ export function createGlobe(canvas, { onSelect }) {
     if (!drag) return;
     const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y];
     drag = { x: e.clientX, y: e.clientY, moved: drag.moved + Math.hypot(dx, dy) };
-    turn((-dx / radius) * 57, (dy / radius) * 57);
+    const pull = Math.max(radius, size * 0.25);
+    turn((-dx / pull) * 57, (dy / pull) * 57);
   });
   canvas.addEventListener('pointercancel', () => (drag = null));
   canvas.addEventListener('pointerup', (e) => {
@@ -164,9 +169,14 @@ export function createGlobe(canvas, { onSelect }) {
       scene = { ...scene, ...changes };
       redraw();
     },
-    lookAt(lon, lat) {
-      view.lon = lon;
-      view.lat = Math.max(-60, Math.min(60, lat));
+    /** Faces a point on the ground. `distance` is the farthest thing to fit, in Earth radii. */
+    lookAt(lon, lat, distance = 1) {
+      reach = distance;
+      fit();
+      // Far satellites are seen from the side, so they are not in front of Earth.
+      const far = distance > 2;
+      view.lon = far ? lon - 60 : lon;
+      view.lat = far ? 25 : Math.max(-60, Math.min(60, lat));
       redraw();
     },
   };

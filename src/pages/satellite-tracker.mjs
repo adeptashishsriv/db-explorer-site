@@ -67,6 +67,11 @@ export default {
         <canvas id="st-globe" tabindex="0" role="img" aria-label="Globe with live satellite positions. Use the arrow keys to turn it, and the satellite menu below to choose one."></canvas>
         <p class="st-small st-legend"><span class="st-key st-key-lit">In sunlight</span><span class="st-key st-key-shadow">In shadow</span><span class="st-key st-key-chosen">Selected, with its next lap</span><span class="st-key st-key-place">You</span></p>
         <div class="st-panel">
+          <div id="st-country-field" hidden>
+            <label for="st-country">Country or operator</label>
+            <select id="st-country" aria-describedby="st-country-status" disabled><option value="">All bright satellites</option></select>
+            <p id="st-country-status" class="st-small" role="status"></p>
+          </div>
           <label for="st-select">Follow a satellite</label>
           <select id="st-select"><option>Loading…</option></select>
           <dl>
@@ -123,6 +128,7 @@ export default {
     ${SectionHeading({ title: 'Where the data comes from' })}
     <div class="prose">
       <p>Orbits come from <a ${linkAttrs('https://celestrak.org/')}>CelesTrak</a>, which publishes tracking data on about 150 of the brightest objects. Your browser downloads them directly from CelesTrak and works out positions with the standard SGP4 model. Starlink satellites are not included.</p>
+      <p>Choosing a country also loads CelesTrak's earth observation, weather, science, geostationary and navigation lists. They do not cover every satellite a country has. Most of those satellites are too faint to see, so they appear on the globe but not in the viewing times.</p>
       <p>Pass times are usually right to within a few seconds for the coming day, and less exact further ahead, because spacecraft adjust their orbits. Brightness is an estimate. This page is for skywatching and learning, not for operating spacecraft.</p>
       <p>City data is from <a ${linkAttrs('https://www.geonames.org/')}>GeoNames</a> (<a ${linkAttrs('https://creativecommons.org/licenses/by/4.0/')}>CC BY 4.0</a>). The map is from <a ${linkAttrs('https://www.naturalearthdata.com/')}>Natural Earth</a>.</p>
     </div>

@@ -5,6 +5,10 @@ import { gstime, json2satrec, sgp4 } from './sgp4.js';
 
 export const EARTH_KM = 6378.137;
 export const MIN_ELEVATION = 10;
+// CelesTrak lists. The first is the one people can see; the rest are only
+// downloaded when someone filters by country.
+export const BRIGHT_GROUP = 'visual';
+export const MORE_GROUPS = ['resource', 'weather', 'science', 'geo', 'gnss'];
 const FLATTENING = 1 / 298.257223563;
 const RAD = Math.PI / 180;
 const MINUTE = 60000;
@@ -44,7 +48,7 @@ const ROCKETS = {
 };
 
 /** Readable name and description for a catalog entry. */
-export function describe(record) {
+export function describe(record, bright = true) {
   const id = record.NORAD_CAT_ID;
   if (KNOWN[id]) return { ...KNOWN[id], known: true };
   const raw = record.OBJECT_NAME.trim();
@@ -58,14 +62,18 @@ export function describe(record) {
       about: `The empty upper stage of a rocket launched in ${record.OBJECT_ID.slice(0, 4)}. It delivered its payload and stayed in orbit. Old stages often tumble, so the light may pulse.`,
     };
   }
-  return { name: raw, magnitude: null, known: false, about: `Launched in ${record.OBJECT_ID.slice(0, 4)}. It is on CelesTrak's list of the brightest objects in orbit.` };
+  const launched = `Launched in ${record.OBJECT_ID.slice(0, 4)}.`;
+  if (bright) return { name: raw, magnitude: null, known: false, about: `${launched} It is on CelesTrak's list of the brightest objects in orbit.` };
+  // One lap a day, give or take a few minutes.
+  const stays = Math.abs(record.MEAN_MOTION - 1.0027) < 0.01;
+  return { name: raw, magnitude: null, known: false, about: `${launched} ${stays ? 'It goes around once a day, in step with Earth, so it stays over the same part of the world. ' : ''}It is normally too faint to see without a telescope or binoculars.` };
 }
 
 /** Turns CelesTrak records into satellites, leaving out any the model rejects. */
-export function loadSatellites(records, now = Date.now()) {
+export function loadSatellites(records, now = Date.now(), bright = true) {
   return records.flatMap((record) => {
     const satrec = json2satrec(record);
-    const satellite = { id: record.NORAD_CAT_ID, epoch: Date.parse(`${record.EPOCH}Z`), periodMin: 1440 / record.MEAN_MOTION, satrec, ...describe(record) };
+    const satellite = { id: record.NORAD_CAT_ID, epoch: Date.parse(`${record.EPOCH}Z`), periodMin: 1440 / record.MEAN_MOTION, satrec, bright, ...describe(record, bright) };
     return !satrec.error && stateAt(satellite, now) ? [satellite] : [];
   });
 }
