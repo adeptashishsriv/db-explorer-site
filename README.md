@@ -67,6 +67,7 @@ Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor an
 `/jewellery-tryon/` is a hand-written, self-contained demo; the build does not touch it. Nothing on the site links to it yet, and it is not in the sitemap.
 
 - `pieces.js`: the sample catalogue, drawn in millimetres
+- `cutout.js`: removes the background from a photo of a piece
 - `app.js`: photo, face detection, placement and controls. Set `SHOP_WHATSAPP` near the top to the shop's number.
 
 Photos are processed in the visitor's browser with MediaPipe Face Landmarker, loaded from jsDelivr and Google, and are never uploaded.
