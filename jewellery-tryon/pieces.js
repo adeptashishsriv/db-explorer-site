@@ -1,6 +1,7 @@
 // Sample catalogue. Every piece is drawn in millimetres, so its size on a face is its real size.
 // Earrings: (0,0) is the ear lobe, y goes down. Necklaces: (0,0) is the midpoint between the two
 // sides of the neck, and the piece hangs down from (-HW,0) and (HW,0).
+// Nose pieces: (0,0) is the piercing on the nostril, and x points away from the middle of the face.
 
 const TAU = Math.PI * 2;
 const HW = 56;
@@ -11,6 +12,7 @@ const STONES = {
   ruby: ['#ff9db0', '#c4103c', '#5a0319'],
   emerald: ['#a5f3c6', '#0c8a55', '#033d25'],
   polki: ['#ffffff', '#dfe6e8', '#8f9ca3'],
+  diamond: ['#ffffff', '#e9f1f7', '#93a9b8'],
   black: ['#8b8b92', '#1d1d22', '#000000'],
 };
 
@@ -104,6 +106,20 @@ function pendant(c, y, r, petal, centre, fringe) {
     ball(c, x, by + 3, 2, fringe);
   }
 }
+
+// The part of a nose ring that shows: from the piercing, round the outside and back under the nostril.
+function noseHoop(c, r, width) {
+  c.strokeStyle = goldFill(c, -r, r);
+  c.lineWidth = width;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.arc(0, r, r, -Math.PI / 2, Math.PI * 0.95);
+  c.stroke();
+}
+const onHoop = (r, degrees) => {
+  const a = (degrees * Math.PI) / 180;
+  return [Math.cos(a) * r, r + Math.sin(a) * r];
+};
 
 export const PIECES = [
   {
@@ -264,6 +280,64 @@ export const PIECES = [
       strand(c, 118, 1.8, 'gold');
       curve(113, 22).forEach((p) => { if (p.u > 0.08 && p.u < 0.92) flower(c, p.x, p.y, 5.5, 'ruby', 'polki'); });
       pendant(c, 114, 15, 'ruby', 'emerald', 'pearl');
+    },
+  },
+  {
+    id: 'diamond-top', type: 'nose', name: 'Diamond nose top', detail: '18K gold, diamond', weight: 0.4, price: 24000,
+    draw(c) {
+      setStone(c, 0, 0, 1.9, 'diamond');
+      c.strokeStyle = 'rgba(110,135,155,.75)';
+      c.lineWidth = 0.14;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU, b = ((i + 3) / 8) * TAU;
+        c.moveTo(Math.cos(a) * 1.8, Math.sin(a) * 1.8);
+        c.lineTo(Math.cos(b) * 1.8, Math.sin(b) * 1.8);
+      }
+      c.stroke();
+      for (let i = 0; i < 4; i++) ball(c, Math.cos(i * TAU / 4 + 0.78) * 2, Math.sin(i * TAU / 4 + 0.78) * 2, 0.45);
+    },
+  },
+  {
+    id: 'ruby-flower-top', type: 'nose', name: 'Ruby flower nose top', detail: '22K gold, ruby, polki', weight: 0.9, price: 16500,
+    draw(c) { flower(c, 0, 0, 3.8, 'ruby', 'polki'); },
+  },
+  {
+    id: 'emerald-top', type: 'nose', name: 'Emerald drop nose top', detail: '22K gold, emerald, pearl', weight: 0.8, price: 19000,
+    draw(c) {
+      setStone(c, 0, 0, 1.6, 'polki');
+      tear(c, 0, 1.8, 3, 4.6, 'emerald');
+      ball(c, 0, 7.6, 0.8, 'pearl');
+    },
+  },
+  {
+    id: 'gold-nose-ring', type: 'nose', name: 'Gold nose ring', detail: '22K gold', weight: 0.7, price: 8500,
+    draw(c) {
+      noseHoop(c, 5, 0.9);
+      ball(c, ...onHoop(5, 60), 0.9);
+    },
+  },
+  {
+    id: 'pearl-nath', type: 'nose', name: 'Pearl nath nose ring', detail: '22K gold, pearl, ruby', weight: 3.2, price: 36000,
+    draw(c) {
+      noseHoop(c, 9, 0.8);
+      for (const d of [-20, 5, 80, 105, 130]) ball(c, ...onHoop(9, d), 1.5, 'pearl');
+      setStone(c, ...onHoop(9, 42), 2, 'ruby');
+    },
+  },
+  {
+    id: 'bridal-nath', type: 'nose', name: 'Bridal nath nose ring', detail: '22K gold, polki, emerald, pearl', weight: 7.4, price: 78000,
+    draw(c) {
+      noseHoop(c, 15, 1);
+      for (let d = -70; d <= 165; d += 11) ball(c, ...onHoop(15, d), 0.95);
+      for (const d of [0, 25, 75, 100]) setStone(c, ...onHoop(15, d), 1.5, 'emerald');
+      const [x, y] = onHoop(15, 50);
+      flower(c, x, y, 4.4, 'polki', 'emerald');
+      for (const dx of [-3.4, 0, 3.4]) ball(c, x + dx, y + (dx ? 5.4 : 6.6), 1.3, 'pearl');
+      for (const d of [86, 108, 130]) {
+        const [px, py] = onHoop(15, d);
+        ball(c, px, py + 2.4, 1.3, 'pearl');
+      }
     },
   },
 ];

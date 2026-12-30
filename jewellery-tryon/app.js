@@ -1,4 +1,4 @@
-import { PIECES } from './pieces.js?v=2';
+import { PIECES } from './pieces.js?v=3';
 import { analyse, groups, maskFrom } from './cutout.js?v=2';
 
 // The shop's WhatsApp number with country code and no "+", e.g. '91XXXXXXXXXX'.
@@ -15,19 +15,24 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const ctx = stage.getContext('2d');
 const pieces = [...PIECES];
+const TYPES = ['earring', 'necklace', 'nose'];
 
 const state = {
   base: null, // canvas holding the photo or the sample figure
   fit: null, // where the ears and neck are
-  worn: { earring: 'jhumka', necklace: 'kundan-choker' },
+  worn: { earring: 'jhumka', necklace: 'kundan-choker', nose: null },
   adjust: null,
+  part: 'earring', // the piece the size slider changes
+  noseSide: 'right', // as seen in the picture; usually the wearer's own left
   filter: 'all',
+  view: 'full',
   hidden: false,
 };
 
 const freshAdjust = () => ({
   earring: { scale: 1, left: [0, 0], right: [0, 0] },
   necklace: { scale: 1, at: [0, 0] },
+  nose: { scale: 1, at: [0, 0] },
 });
 const pieceOf = (type) => pieces.find((p) => p.id === state.worn[type]);
 const rupees = (n) => '₹' + n.toLocaleString('en-IN');
@@ -45,74 +50,82 @@ function makeCanvas(w, h) {
   return c;
 }
 
-/* ---------- Sample figure ---------- */
+/* ---------- Sample model ---------- */
 
-function sampleFigure() {
-  const c = makeCanvas(900, 1125);
-  const g = c.getContext('2d');
-  const fill = (colour, path) => { g.fillStyle = colour; g.beginPath(); path(); g.fill(); };
-  const oval = (x, y, rx, ry) => () => g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  const line = (colour, width, path) => {
-    g.strokeStyle = colour; g.lineWidth = width; g.lineCap = 'round'; g.beginPath(); path(); g.stroke();
-  };
+// An AI-generated portrait, not a real person. The points are measured on the picture itself.
+const MODEL_PHOTO = 'model.webp?v=1';
+const MODEL_SKIN = 'model-skin.webp?v=1'; // white where the skin is
+const sampleModel = () => ({
+  base: makeCanvas(1106, 2000),
+  fit: {
+    mm: 275 / PUPIL_DISTANCE_MM, angle: 0, neckScale: 0.95, showLeft: true, showRight: true,
+    left: [243, 890], right: [835, 882], neck: [545, 1262], nose: { left: [470, 884], right: [597, 884] },
+  },
+});
 
-  g.fillStyle = '#1c7f7a';
-  g.fillRect(0, 0, 900, 1125);
-  fill('#2a9992', oval(450, 420, 400, 400));
-  fill('#1d0f12', oval(450, 330, 222, 250)); // hair
-  fill('#1d0f12', oval(450, 105, 105, 85)); // bun
-  fill('#b87450', () => { // neck and shoulders
-    g.moveTo(352, 560); g.lineTo(352, 735);
-    g.bezierCurveTo(330, 810, 130, 830, 70, 960);
-    g.lineTo(40, 1125); g.lineTo(860, 1125); g.lineTo(830, 960);
-    g.bezierCurveTo(770, 830, 570, 810, 548, 735);
-    g.lineTo(548, 560);
-  });
-  fill('#a5623f', () => { // shadow under the chin
-    g.moveTo(352, 600); g.lineTo(548, 600); g.lineTo(548, 690);
-    g.quadraticCurveTo(450, 790, 352, 690);
-  });
-  fill('#8c0f3f', () => { // blouse
-    g.moveTo(140, 872); g.quadraticCurveTo(230, 1085, 450, 1100);
-    g.quadraticCurveTo(670, 1085, 760, 872);
-    g.quadraticCurveTo(815, 910, 830, 960);
-    g.lineTo(870, 1125); g.lineTo(30, 1125); g.lineTo(70, 960);
-    g.quadraticCurveTo(85, 910, 140, 872);
-  });
-  line('#ffc23d', 7, () => { g.moveTo(140, 872); g.quadraticCurveTo(230, 1085, 450, 1100); g.quadraticCurveTo(670, 1085, 760, 872); });
-  fill('#b87450', oval(268, 452, 24, 50));
-  fill('#b87450', oval(632, 452, 24, 50));
-  fill('#c98460', () => { // face
-    g.moveTo(268, 390);
-    g.bezierCurveTo(262, 190, 638, 190, 632, 390);
-    g.bezierCurveTo(636, 545, 555, 678, 450, 680);
-    g.bezierCurveTo(345, 678, 264, 545, 268, 390);
-  });
-  fill('#1d0f12', () => { // centre-parted hair
-    g.moveTo(450, 205); g.bezierCurveTo(400, 285, 290, 300, 262, 440);
-    g.bezierCurveTo(215, 250, 330, 140, 450, 150);
-    g.bezierCurveTo(570, 140, 685, 250, 638, 440);
-    g.bezierCurveTo(610, 300, 500, 285, 450, 205);
-  });
-  for (const s of [-1, 1]) {
-    const x = 450 + s * 82;
-    line('#2a1512', 9, () => { g.moveTo(x - s * 40, 392); g.quadraticCurveTo(x + s * 5, 366, x + s * 46, 392); });
-    fill('#fffaf5', () => { g.moveTo(x - 38, 432); g.quadraticCurveTo(x, 402, x + 38, 432); g.quadraticCurveTo(x, 456, x - 38, 432); });
-    fill('#2a1512', oval(x, 430, 14, 15));
-    fill('#fff', oval(x - 4, 425, 4, 4));
-    line('#1d0f12', 6, () => { g.moveTo(x - 38, 432); g.quadraticCurveTo(x, 400, x + 38, 432); });
+async function showSampleModel() {
+  const { base } = state;
+  const img = new Image();
+  img.src = MODEL_PHOTO;
+  try {
+    await img.decode();
+  } catch {
+    if (state.base === base) say('The sample picture did not load. Add your photo to try the pieces on.');
+    return;
   }
-  line('#a5623f', 6, () => { g.moveTo(428, 535); g.quadraticCurveTo(450, 550, 472, 535); });
-  fill('#a8203f', () => {
-    g.moveTo(398, 596); g.quadraticCurveTo(428, 576, 450, 588); g.quadraticCurveTo(472, 576, 502, 596);
-    g.quadraticCurveTo(450, 640, 398, 596);
-  });
-  fill('#a80f4c', oval(450, 345, 9, 9));
+  base.getContext('2d').drawImage(img, 0, 0, base.width, base.height);
+  if (state.base !== base) return; // the visitor's own photo was quicker
+  drawBackdrop();
+  render();
+  loadSkin(base);
+  say('AI-generated model. Add your photo to see the pieces on you.', true);
+}
 
-  return {
-    base: c,
-    fit: { mm: 164 / PUPIL_DISTANCE_MM, angle: 0, left: [262, 500], right: [638, 500], neck: [450, 745], showLeft: true, showRight: true, neckScale: 0.72 },
-  };
+// Skin colours along the bar, fair to deep. The third is the model's own.
+const TONES = [[243, 208, 184], [232, 182, 148], [225, 156, 116], [186, 124, 88], [142, 92, 65], [104, 66, 46]];
+const OWN_TONE = 2;
+let skin; // { base, original, spots, amount }
+
+async function loadSkin(base) {
+  const img = new Image();
+  img.src = MODEL_SKIN;
+  try {
+    await img.decode();
+  } catch {
+    return; // no bar, and the model keeps her own colour
+  }
+  const { width: w, height: h } = base;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, w, h);
+  const mask = g.getImageData(0, 0, w, h).data;
+  const spots = [], amount = [];
+  for (let i = 0; i < mask.length; i += 4) if (mask[i] > 3) { spots.push(i); amount.push(mask[i] / 255); }
+  g.drawImage(base, 0, 0);
+  skin = { base, original: g.getImageData(0, 0, w, h), spots: Uint32Array.from(spots), amount: Float32Array.from(amount) };
+  showTone();
+}
+
+// The bar is only for the sample model; a visitor's own photo is never recoloured.
+function showTone() { $('tone').hidden = !skin || state.base !== skin.base; }
+
+function setTone(position) { // 0 to 5 along TONES
+  const from = Math.min(TONES.length - 2, Math.floor(position)), part = position - from;
+  const own = TONES[OWN_TONE];
+  // Darker: scale, which keeps the shading. Lighter: a curve, so highlights are not washed out.
+  const maps = own.map((o, ch) => {
+    const want = TONES[from][ch] + (TONES[from + 1][ch] - TONES[from][ch]) * part;
+    const power = Math.log(want / 255) / Math.log(o / 255);
+    return Float32Array.from({ length: 256 }, (_, v) => (want < o ? (v * want) / o : 255 * (v / 255) ** power));
+  });
+  const { original, spots, amount, base } = skin;
+  const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
+  for (let n = 0; n < spots.length; n++) {
+    const i = spots[n], a = amount[n];
+    for (let ch = 0; ch < 3; ch++) out.data[i + ch] += (maps[ch][original.data[i + ch]] - original.data[i + ch]) * a;
+  }
+  base.getContext('2d').putImageData(out, 0, 0);
+  render();
 }
 
 /* ---------- Finding the face ---------- */
@@ -144,12 +157,16 @@ function fitFromLandmarks(points, w, h) {
   const nose = at(1), sideA = at(234), sideB = at(454);
   const turn = dist(nose, sideA) / dist(nose, sideB);
   const chin = at(152);
+  const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   return {
     mm, angle, neckScale: 1,
-    left: move(at(132), -3, 2),
-    right: move(at(361), 3, 2),
+    // Ear lobes are not among the points found; they sit just outside the jaw, level with the nostrils.
+    left: move(at(132), -6, -6),
+    right: move(at(361), 6, -6),
     // The body usually stays upright when the head tilts, so go straight down from the chin.
-    neck: [chin[0], chin[1] + 42 * mm],
+    neck: [chin[0], chin[1] + 30 * mm],
+    // On the side of each nostril: in from its outer edge towards the tip of the nose.
+    nose: { left: between(at(48), nose, 0.22), right: between(at(278), nose, 0.22) },
     showLeft: turn > 0.4,
     showRight: turn < 2.5,
   };
@@ -157,7 +174,7 @@ function fitFromLandmarks(points, w, h) {
 
 function guessFit(w, h) {
   const mm = (w * 0.16) / PUPIL_DISTANCE_MM;
-  return { mm, angle: 0, neckScale: 1, left: [w * 0.33, h * 0.45], right: [w * 0.67, h * 0.45], neck: [w * 0.5, h * 0.68], showLeft: true, showRight: true };
+  return { guessed: true, mm, angle: 0, neckScale: 1, left: [w * 0.33, h * 0.45], right: [w * 0.67, h * 0.45], neck: [w * 0.5, h * 0.68], nose: { left: [w * 0.46, h * 0.43], right: [w * 0.54, h * 0.43] }, showLeft: true, showRight: true };
 }
 
 // Head and shoulders only, so the jewellery is large enough to judge.
@@ -170,7 +187,7 @@ function cropToBust(base, fit) {
   const out = makeCanvas((x1 - x0) * k, (y1 - y0) * k);
   out.getContext('2d').drawImage(base, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
   const shift = ([x, y]) => [(x - x0) * k, (y - y0) * k];
-  return { base: out, fit: { ...fit, mm: mm * k, left: shift(fit.left), right: shift(fit.right), neck: shift(fit.neck) } };
+  return { base: out, fit: { ...fit, mm: mm * k, left: shift(fit.left), right: shift(fit.right), neck: shift(fit.neck), nose: { left: shift(fit.nose.left), right: shift(fit.nose.right) } } };
 }
 
 function loadImage(file) {
@@ -227,21 +244,24 @@ async function usePhoto(file) {
   if (!fit) base = shrink(base, MAX_SIDE);
   state.base = base;
   state.fit = fit ?? guessFit(base.width, base.height);
+  showTone();
   resetAdjust();
+  drawBackdrop();
+  setView('full');
   say(message, placed);
 }
 
 /* ---------- Drawing ---------- */
 
 function drawPiece(c, piece) {
-  if (piece.image) c.drawImage(piece.image, -piece.w / 2, 0, piece.w, piece.h);
+  if (piece.image) c.drawImage(piece.image, -piece.w / 2, piece.top, piece.w, piece.h);
   else piece.draw(c);
 }
 
 function placements() {
   const { fit, adjust } = state;
   const list = [];
-  const earring = pieceOf('earring'), necklace = pieceOf('necklace');
+  const earring = pieceOf('earring'), necklace = pieceOf('necklace'), nose = pieceOf('nose');
   if (necklace) {
     const a = adjust.necklace;
     list.push({ type: 'necklace', piece: necklace, x: fit.neck[0], y: fit.neck[1], offset: a.at, scale: fit.mm * fit.neckScale * a.scale, angle: 0 });
@@ -254,6 +274,10 @@ function placements() {
       list.push({ type: 'earring', piece: earring, x: fit[side][0], y: fit[side][1], offset: a[side], scale: fit.mm * a.scale, angle: 0 });
     }
   }
+  if (nose) {
+    const a = adjust.nose, side = state.noseSide;
+    list.push({ type: 'nose', piece: nose, x: fit.nose[side][0], y: fit.nose[side][1], offset: a.at, scale: fit.mm * a.scale, flip: side === 'left' && !nose.image });
+  }
   return list.map((p) => ({ ...p, x: p.x + p.offset[0], y: p.y + p.offset[1] }));
 }
 
@@ -262,6 +286,7 @@ function render() {
   if (stage.width !== base.width || stage.height !== base.height) {
     stage.width = base.width;
     stage.height = base.height;
+    stage.style.setProperty('--ratio', base.width / base.height);
   }
   ctx.drawImage(base, 0, 0);
   if (state.hidden) return;
@@ -270,7 +295,7 @@ function render() {
   for (const p of placements()) {
     l.save();
     l.translate(p.x, p.y);
-    l.scale(p.scale, p.scale);
+    l.scale(p.flip ? -p.scale : p.scale, p.scale);
     drawPiece(l, p.piece);
     l.restore();
   }
@@ -282,14 +307,85 @@ function render() {
   ctx.restore();
 }
 
+// The one size slider follows whichever kind of piece is chosen above it.
+function showPart(part = state.part) {
+  state.part = part;
+  document.querySelectorAll('[data-part]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === part)));
+  const percent = Math.round(state.adjust[part].scale * 100);
+  $('size').value = percent;
+  $('sizeOut').textContent = `${percent}%`;
+  $('noseSide').hidden = part !== 'nose';
+}
+
 function resetAdjust() {
   state.adjust = freshAdjust();
-  for (const type of ['earring', 'necklace']) {
-    $(`${type}Size`).value = 100;
-    $(`${type}Out`).textContent = '100%';
-  }
+  showPart();
   render();
 }
+
+/* ---------- Closer views ---------- */
+
+// Zooms the picture inside its frame. Dragging still works because it measures the zoomed picture.
+// "Full" shows from the top of the head to below the necklace, as large as that allows.
+function applyView() {
+  const { fit, view } = state;
+  const w = stage.offsetWidth, h = stage.offsetHeight;
+  const frame = $('frame');
+  let area; // in picture pixels
+  if (view === 'full' && !fit.guessed) {
+    const m = fit.mm, necklace = placements().find((p) => p.type === 'necklace');
+    const lowest = necklace ? necklace.y + (boundsOf(necklace.piece).y + boundsOf(necklace.piece).h + 12) * necklace.scale : 0;
+    area = { x0: 0, x1: stage.width, y0: (fit.left[1] + fit.right[1]) / 2 - 175 * m, y1: Math.max(fit.neck[1] + 80 * m, lowest) };
+  } else if (view === 'earring') {
+    const m = fit.mm;
+    area = { x0: fit.left[0] - 26 * m, x1: fit.right[0] + 26 * m, y0: Math.min(fit.left[1], fit.right[1]) - 30 * m, y1: Math.max(fit.left[1], fit.right[1]) + 55 * m };
+  } else if (view === 'nose') {
+    const m = fit.mm, x = (fit.nose.left[0] + fit.nose.right[0]) / 2, y = (fit.nose.left[1] + fit.nose.right[1]) / 2;
+    area = { x0: x - 38 * m, x1: x + 38 * m, y0: y - 38 * m, y1: y + 48 * m };
+  } else if (view === 'necklace') {
+    const m = fit.mm * fit.neckScale;
+    area = { x0: fit.neck[0] - 75 * m, x1: fit.neck[0] + 75 * m, y0: fit.neck[1] - 25 * m, y1: fit.neck[1] + 105 * m };
+  }
+  if (!area || !w) { stage.style.transform = ''; return; }
+  const k = w / stage.width; // picture pixels to screen pixels
+  const zoom = Math.min(4, Math.max(1, Math.min(frame.clientWidth / ((area.x1 - area.x0) * k), frame.clientHeight / ((area.y1 - area.y0) * k))));
+  const shift = (middle, size, room) => {
+    const spare = Math.max(0, (size * zoom - room) / 2); // never pull the picture's edge into the frame
+    return Math.min(spare, Math.max(-spare, (size / 2 - middle * k) * zoom));
+  };
+  stage.style.transform = `translate(${shift((area.x0 + area.x1) / 2, w, frame.clientWidth)}px, ${shift((area.y0 + area.y1) / 2, h, frame.clientHeight)}px) scale(${zoom})`;
+}
+
+// A soft copy of the picture fills the frame beside it.
+function drawBackdrop() {
+  const c = $('backdrop');
+  c.width = 24;
+  c.height = 30;
+  c.getContext('2d').drawImage(state.base, 0, 0, 24, 30);
+}
+
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  applyView();
+}
+document.querySelector('.views').addEventListener('click', (e) => {
+  if (!e.target.dataset.view) return;
+  setView(e.target.dataset.view);
+  say('');
+});
+new ResizeObserver(applyView).observe($('frame'));
+
+function setEnlarged(on) {
+  $('tryon').classList.toggle('enlarged', on);
+  document.body.classList.toggle('locked', on);
+  $('catalogue').inert = on;
+  document.querySelector('header').inert = on;
+  $('enlarge').setAttribute('aria-pressed', String(on));
+  $('enlarge').textContent = on ? 'Close' : 'Enlarge';
+}
+$('enlarge').addEventListener('click', () => setEnlarged(!$('tryon').classList.contains('enlarged')));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setEnlarged(false); });
 
 /* ---------- Dragging ---------- */
 
@@ -305,7 +401,8 @@ stage.addEventListener('pointerdown', (e) => {
   const pad = 8 * state.fit.mm;
   const hit = placements().reverse().find((p) => {
     const b = boundsOf(p.piece);
-    return x > p.x + b.x * p.scale - pad && x < p.x + (b.x + b.w) * p.scale + pad
+    const left = p.flip ? -b.x - b.w : b.x;
+    return x > p.x + left * p.scale - pad && x < p.x + (left + b.w) * p.scale + pad
       && y > p.y + b.y * p.scale - pad && y < p.y + (b.y + b.h) * p.scale + pad;
   });
   if (!hit) return;
@@ -328,7 +425,7 @@ stage.addEventListener('pointercancel', endDrag);
 
 // The area a piece really covers, in mm, measured from its drawing.
 function measure(piece) {
-  if (piece.image) return { x: -piece.w / 2, y: 0, w: piece.w, h: piece.h };
+  if (piece.image) return { x: -piece.w / 2, y: piece.top, w: piece.w, h: piece.h };
   const k = 3, ox = 70, oy = 20;
   const c = makeCanvas(140 * k, 200 * k);
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -358,36 +455,90 @@ function thumbnail(piece) {
   return c;
 }
 
+const SORTS = {
+  low: (a, b) => a.price - b.price,
+  high: (a, b) => b.price - a.price,
+  light: (a, b) => a.weight - b.weight,
+};
+
+function matching() {
+  const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const metal = $('metal').value, stone = $('stone').value;
+  const found = pieces.filter((p) => {
+    const text = `${p.name} ${p.detail} ${p.type}s`.toLowerCase();
+    return (state.filter === 'all' || p.type === state.filter)
+      && p.detail.includes(metal) && p.detail.includes(stone)
+      && words.every((word) => text.includes(word));
+  });
+  const order = SORTS[$('sort').value];
+  // Pieces a visitor added have no price or weight, so they stay in front.
+  return order ? [...found.filter((p) => !p.price), ...found.filter((p) => p.price).sort(order)] : found;
+}
+
+function element(tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+
 function drawGrid() {
-  $('grid').replaceChildren(...pieces.filter((p) => state.filter === 'all' || p.type === state.filter).map((p) => {
-    const b = document.createElement('button');
+  const found = matching();
+  $('count').textContent = found.length ? `${found.length} ${found.length === 1 ? 'piece' : 'pieces'}` : 'No pieces match.';
+  const cards = found.map((p) => {
+    const b = element('button', '', 'piece');
     b.type = 'button';
-    b.className = 'piece';
     b.dataset.id = p.id;
-    b.setAttribute('aria-pressed', String(state.worn[p.type] === p.id));
-    const add = (tag, text, cls) => {
-      const el = document.createElement(tag);
-      el.textContent = text;
-      if (cls) el.className = cls;
-      b.append(el);
-    };
-    b.append(p.thumb ??= thumbnail(p));
-    add('b', p.name);
-    add('span', p.detail);
-    if (p.weight) add('span', `${p.weight} g`);
-    if (p.price) add('span', rupees(p.price), 'price');
+    const foot = element('span', '', 'foot');
+    foot.append(element('span', p.price ? rupees(p.price) : '', 'price'), element('span', '', 'state'));
+    b.append(p.thumb ??= thumbnail(p), element('b', p.name), element('span', p.weight ? `${p.detail}, ${p.weight} g` : p.detail, 'detail'), foot);
     return b;
-  }));
+  });
+  if (!found.length) {
+    const clear = element('button', 'Clear search and filters');
+    clear.type = 'button';
+    clear.addEventListener('click', () => { clearFilters(); $('search').focus(); });
+    cards.push(clear);
+  }
+  $('grid').replaceChildren(...cards);
+  markWorn();
+}
+
+function markWorn() {
+  document.querySelectorAll('.piece').forEach((b) => {
+    const on = Object.values(state.worn).includes(b.dataset.id);
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('.state').textContent = on ? 'Wearing' : 'Try on';
+  });
+}
+
+function setCategory(chosen) {
+  state.filter = chosen;
+  document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === chosen)));
+  drawGrid();
+  document.querySelector('.results').scrollTop = 0;
+}
+
+function clearFilters() {
+  for (const id of ['search', 'metal', 'stone', 'sort']) $(id).value = '';
+  setCategory('all');
 }
 
 function refresh() {
-  document.querySelectorAll('.piece').forEach((b) => {
-    b.setAttribute('aria-pressed', String(Object.values(state.worn).includes(b.dataset.id)));
-  });
-  const worn = ['earring', 'necklace'].map(pieceOf).filter(Boolean);
+  markWorn();
+  const worn = TYPES.map(pieceOf).filter(Boolean);
+  $('worn').replaceChildren(...worn.map((p) => {
+    const b = element('button', '');
+    b.type = 'button';
+    b.dataset.remove = p.type;
+    b.title = b.ariaLabel = `Take off ${p.name}`;
+    b.append(thumbnail(p));
+    return b;
+  }));
+  if (state.view === 'full') applyView(); // a longer necklace needs more of the picture
   const names = worn.map((p) => p.name).join(' + ');
   const total = worn.every((p) => p.price) ? worn.reduce((sum, p) => sum + p.price, 0) : 0;
-  $('summary').textContent = worn.length ? names + (total ? `, ${rupees(total)}` : '') : 'Tap a piece to try it on.';
+  $('summary').replaceChildren(element('span', worn.length ? names : 'Choose a piece to try it on.'), ...(worn.length && total ? [element('b', rupees(total))] : []));
   const text = worn.length
     ? `Hello, I tried on ${names} on ${location.host}${location.pathname}. Can you tell me more?`
     : 'Hello, I have a question about your jewellery.';
@@ -398,7 +549,7 @@ function refresh() {
 function setHidden(hidden) {
   state.hidden = hidden;
   $('compare').setAttribute('aria-pressed', String(hidden));
-  $('compare').textContent = hidden ? 'Show jewellery' : 'Hide jewellery';
+  $('compareWord').textContent = hidden ? 'Show' : 'Hide';
 }
 
 $('grid').addEventListener('click', (e) => {
@@ -407,16 +558,20 @@ $('grid').addEventListener('click', (e) => {
   const { type } = pieces.find((p) => p.id === id);
   state.worn[type] = state.worn[type] === id ? null : id; // tap again to take it off
   setHidden(false);
+  showPart(type);
+  refresh();
+  if (type === 'nose' && state.worn.nose && state.view !== 'nose') say('Tap Nose above the picture for a closer look.', true);
+});
+
+$('worn').addEventListener('click', (e) => {
+  const type = e.target.closest('button')?.dataset.remove;
+  if (!type) return;
+  state.worn[type] = null;
   refresh();
 });
 
-document.querySelector('.filters').addEventListener('click', (e) => {
-  const chosen = e.target.dataset.filter;
-  if (!chosen) return;
-  state.filter = chosen;
-  document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === chosen)));
-  drawGrid();
-});
+document.querySelector('.tabs').addEventListener('click', (e) => { if (e.target.dataset.filter) setCategory(e.target.dataset.filter); });
+for (const id of ['search', 'metal', 'stone', 'sort']) $(id).addEventListener('input', drawGrid);
 
 /* ---------- Controls ---------- */
 
@@ -426,14 +581,28 @@ $('photo').addEventListener('change', (e) => {
   if (file) usePhoto(file);
 });
 
-for (const type of ['earring', 'necklace']) {
-  $(`${type}Size`).addEventListener('input', (e) => {
-    state.adjust[type].scale = e.target.value / 100;
-    $(`${type}Out`).textContent = `${e.target.value}%`;
-    render();
-  });
-}
+document.querySelector('.parts').addEventListener('click', (e) => { if (e.target.dataset.part) showPart(e.target.dataset.part); });
+$('size').addEventListener('input', (e) => {
+  state.adjust[state.part].scale = e.target.value / 100;
+  $('sizeOut').textContent = `${e.target.value}%`;
+  render();
+});
+$('noseSide').addEventListener('click', () => {
+  state.noseSide = state.noseSide === 'left' ? 'right' : 'left';
+  state.adjust.nose.at = [0, 0];
+  render();
+});
+let tonePending = false;
+$('toneBar').addEventListener('input', () => {
+  if (tonePending) return;
+  tonePending = true;
+  requestAnimationFrame(() => { tonePending = false; setTone(Number($('toneBar').value)); });
+});
 $('reset').addEventListener('click', resetAdjust);
+$('adjustToggle').addEventListener('click', () => {
+  $('adjust').hidden = !$('adjust').hidden;
+  $('adjustToggle').setAttribute('aria-expanded', String(!$('adjust').hidden));
+});
 $('compare').addEventListener('click', () => { setHidden(!state.hidden); render(); });
 $('save').addEventListener('click', () => {
   stage.toBlob((blob) => {
@@ -633,7 +802,7 @@ const dialog = $('pieceDialog');
 $('addPiece').addEventListener('click', () => { $('pieceError').textContent = ''; dialog.showModal(); });
 $('pieceCancel').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => { pieceTurn++; closeEditor(); $('pieceForm').reset(); });
-$('pieceType').addEventListener('change', (e) => { $('pieceWidth').value = e.target.value === 'earring' ? 20 : 112; });
+$('pieceType').addEventListener('change', (e) => { $('pieceWidth').value = { earring: 20, necklace: 112, 'nose-ring': 12, 'nose-top': 5 }[e.target.value]; });
 $('pieceForm').addEventListener('submit', (e) => {
   e.preventDefault();
   if (!edit?.box) {
@@ -642,19 +811,23 @@ $('pieceForm').addEventListener('submit', (e) => {
   }
   const image = trimmedPiece();
   const w = Number($('pieceWidth').value);
-  const type = $('pieceType').value;
-  const piece = { id: `own-${Date.now()}`, type, name: $('pieceName').value.trim() || 'My piece', detail: `Your piece, ${w} mm wide`, w, h: (w * image.height) / image.width, image };
+  const kind = $('pieceType').value;
+  const type = kind.startsWith('nose') ? 'nose' : kind;
+  const h = (w * image.height) / image.width;
+  const piece = { id: `own-${Date.now()}`, type, name: $('pieceName').value.trim() || 'My piece', detail: `Your piece, ${w} mm wide`, w, h, image, top: kind === 'nose-top' ? -h / 2 : 0 }; // a nose top sits on the piercing, the rest hang from the top
   pieces.unshift(piece);
   state.worn[type] = piece.id;
   setHidden(false);
-  drawGrid();
+  showPart(type);
+  clearFilters(); // so the new piece is in view
   refresh();
   dialog.close();
 });
 
 /* ---------- Start ---------- */
 
-Object.assign(state, sampleFigure(), { adjust: freshAdjust() });
+Object.assign(state, sampleModel(), { adjust: freshAdjust() });
+showPart();
 drawGrid();
 refresh();
-say('Sample figure. Add your photo to see the pieces on you.', true);
+showSampleModel();
