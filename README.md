@@ -70,6 +70,8 @@ Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor an
 - `cutout.js`: removes the background from a photo of a piece
 - `app.js`: photo, face detection, placement and controls. Set `SHOP_WHATSAPP` near the top to the shop's number.
 
+Cloudflare caches scripts and styles for 4 hours. After changing any of these files, raise the `?v=` number in `index.html` and at the top of `app.js`.
+
 Photos are processed in the visitor's browser with MediaPipe Face Landmarker, loaded from jsDelivr and Google, and are never uploaded.
 
 ## Add an AI tool or MCP server

@@ -1,5 +1,5 @@
-import { PIECES } from './pieces.js';
-import { analyse, groups, maskFrom } from './cutout.js';
+import { PIECES } from './pieces.js?v=2';
+import { analyse, groups, maskFrom } from './cutout.js?v=2';
 
 // The shop's WhatsApp number with country code and no "+", e.g. '91XXXXXXXXXX'.
 // While it is empty, WhatsApp asks the visitor who to send the message to.
