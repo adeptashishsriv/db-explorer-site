@@ -67,8 +67,10 @@ Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor an
 `/jewellery-tryon/` is a hand-written, self-contained demo; the build does not touch it. Nothing on the site links to it yet, and it is not in the sitemap.
 
 - `pieces.js`: the sample catalogue, drawn in millimetres
+- `model.webp`: the sample model, an AI-generated portrait (Meta AI). Its ear, nose and neck points are in `app.js`; measure them again if the picture changes
+- `model-skin.webp`: marks the model's skin for the skin tone bar; it must match `model.webp`
 - `cutout.js`: removes the background from a photo of a piece
-- `app.js`: photo, face detection, placement and controls. Set `SHOP_WHATSAPP` near the top to the shop's number.
+- `app.js`: photo, face detection, placement, zoomed views, catalogue search and filters. Set `SHOP_WHATSAPP` near the top to the shop's number.
 
 Cloudflare caches scripts and styles for 4 hours. After changing any of these files, raise the `?v=` number in `index.html` and at the top of `app.js`.
 

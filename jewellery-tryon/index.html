@@ -4,63 +4,111 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pehno jewellery try-on</title>
-  <meta name="description" content="Pick earrings and a necklace, add your photo, and see them on you at their real size. Your photo stays on your device.">
+  <meta name="description" content="Pick earrings, a necklace or a nose ring, add your photo, and see them on you at their real size. Your photo stays on your device.">
   <link rel="canonical" href="https://astroadept.com/jewellery-tryon/">
-  <meta name="theme-color" content="#a80f4c">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a80f4c'/%3E%3Ccircle cx='16' cy='9' r='4' fill='%23ffc23d'/%3E%3Cpath d='M7 23a9 9 0 0 1 18 0z' fill='%23ffc23d'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="model.webp?v=1">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header>
-    <div>
-      <h1>Pehno</h1>
-      <p>See the jewellery on you before you visit the shop.</p>
-    </div>
-    <button id="addPiece" class="ghost" type="button">Add your own piece</button>
+    <h1>Pehno</h1>
+    <label class="search">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+      <input id="search" type="search" placeholder="Search by name, metal or stone" aria-label="Search the catalogue">
+    </label>
+    <button id="addPiece" type="button">Add your own piece</button>
   </header>
 
   <main>
-    <section class="tryon" aria-label="Try-on">
-      <div class="pinned">
-      <div class="stage">
+    <section class="tryon" id="tryon" aria-label="Try-on">
+      <div class="stage" id="frame">
+        <canvas id="backdrop" aria-hidden="true"></canvas>
         <canvas id="stage" role="img" aria-label="Preview of the selected jewellery"></canvas>
-        <p id="status" role="status"></p>
+        <div class="views segmented" role="group" aria-label="View">
+          <button type="button" data-view="full" aria-pressed="true">Full</button>
+          <button type="button" data-view="earring" aria-pressed="false">Ears</button>
+          <button type="button" data-view="nose" aria-pressed="false">Nose</button>
+          <button type="button" data-view="necklace" aria-pressed="false">Neck</button>
+        </div>
+        <button id="enlarge" type="button" aria-pressed="false">Enlarge</button>
+        <div class="overlay">
+          <p id="status" role="status"></p>
+          <div class="adjust" id="adjust" hidden>
+            <div class="parts segmented" role="group" aria-label="Piece to adjust">
+              <button type="button" data-part="earring" aria-pressed="true">Earrings</button>
+              <button type="button" data-part="nose" aria-pressed="false">Nose</button>
+              <button type="button" data-part="necklace" aria-pressed="false">Necklace</button>
+            </div>
+            <button id="reset" type="button" class="link">Reset all</button>
+            <div class="sizer">
+              <input id="size" type="range" min="50" max="180" value="100" aria-label="Size">
+              <output id="sizeOut" for="size">100%</output>
+              <button id="noseSide" type="button" hidden>Other side</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="actions">
         <label class="btn" for="photo">Use my photo</label>
         <input id="photo" type="file" accept="image/*" class="hidden">
-        <button id="compare" type="button" aria-pressed="false">Hide jewellery</button>
-        <button id="save" type="button">Save picture</button>
+        <button id="compare" type="button" aria-pressed="false"><span id="compareWord">Hide</span><i>&nbsp;jewellery</i></button>
+        <button id="adjustToggle" type="button" aria-expanded="false" aria-controls="adjust">Adjust<i>&nbsp;size</i></button>
+        <button id="save" type="button">Save<i>&nbsp;picture</i></button>
       </div>
+      <div class="tone" id="tone" hidden>
+        <label for="toneBar">Skin tone</label>
+        <input id="toneBar" type="range" min="0" max="5" step="0.05" value="2">
       </div>
       <p class="privacy">Your photo stays on this device. It is never uploaded.</p>
-      <div class="adjust">
-        <label for="earringSize">Earrings <output id="earringOut">100%</output></label>
-        <input id="earringSize" type="range" min="50" max="180" value="100">
-        <label for="necklaceSize">Necklace <output id="necklaceOut">100%</output></label>
-        <input id="necklaceSize" type="range" min="50" max="180" value="100">
-        <button id="reset" type="button" class="link">Reset position and size</button>
-      </div>
     </section>
 
-    <section class="catalogue" aria-label="Catalogue">
-      <div class="filters" role="group" aria-label="Show">
-        <button type="button" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-filter="earring" aria-pressed="false">Earrings</button>
-        <button type="button" data-filter="necklace" aria-pressed="false">Necklaces</button>
+    <section class="catalogue" id="catalogue" aria-label="Catalogue">
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Category">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="earring" aria-pressed="false">Earrings</button>
+          <button type="button" data-filter="necklace" aria-pressed="false">Necklaces</button>
+          <button type="button" data-filter="nose" aria-pressed="false">Nose</button>
+        </div>
+        <div class="refine">
+          <select id="metal" aria-label="Metal">
+            <option value="">Any metal</option>
+            <option value="22K">22K gold</option>
+            <option value="18K">18K gold</option>
+          </select>
+          <select id="stone" aria-label="Stone">
+            <option value="">Any stone</option>
+            <option value="diamond">Diamond</option>
+            <option value="ruby">Ruby</option>
+            <option value="emerald">Emerald</option>
+            <option value="polki">Polki</option>
+            <option value="pearl">Pearl</option>
+          </select>
+          <select id="sort" aria-label="Sort by">
+            <option value="">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="light">Weight: light to heavy</option>
+          </select>
+        </div>
       </div>
-      <div id="grid" class="grid"></div>
-      <p class="note">Sample catalogue: designs, weights and prices are examples, not items for sale.</p>
+      <div class="results">
+        <p id="count" role="status"></p>
+        <div id="grid" class="grid"></div>
+        <p class="note">Sample catalogue: designs, weights and prices are examples, not items for sale. The sample model is an AI-generated picture, not a real person.</p>
+      </div>
+      <div class="look" aria-label="Pieces you are trying on" role="group">
+        <div id="worn"></div>
+        <p id="summary"></p>
+        <a id="ask" class="btn dark" target="_blank" rel="noopener"><i>Ask on&nbsp;</i>WhatsApp</a>
+      </div>
     </section>
   </main>
-
-  <footer class="bar">
-    <p id="summary"></p>
-    <a id="ask" class="btn" target="_blank" rel="noopener">Ask on WhatsApp</a>
-  </footer>
 
   <dialog id="pieceDialog">
     <form id="pieceForm" method="dialog">
@@ -86,9 +134,11 @@
       <select id="pieceType">
         <option value="earring">Earring</option>
         <option value="necklace">Necklace</option>
+        <option value="nose-ring">Nose ring</option>
+        <option value="nose-top">Nose top</option>
       </select>
       <label for="pieceWidth">Real width of the piece in mm</label>
-      <input id="pieceWidth" type="number" min="3" max="300" value="20" required>
+      <input id="pieceWidth" type="number" min="2" max="300" value="20" required>
       <p id="pieceError" class="error" role="alert"></p>
       <div class="actions">
         <button class="btn" type="submit">Add and try on</button>
@@ -97,6 +147,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
