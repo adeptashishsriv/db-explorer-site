@@ -63,9 +63,21 @@
   <dialog id="pieceDialog">
     <form id="pieceForm" method="dialog">
       <h2>Add your own piece</h2>
-      <p>Photograph one earring, or a necklace laid in its worn shape, from straight above on plain white paper. It stays in this browser tab until you close or reload it.</p>
+      <p>Lay the piece flat and photograph it from straight above, on a plain surface that contrasts with it. The background is removed for you. The piece stays in this browser tab until you close or reload it.</p>
       <label for="pieceFile">Photo of the piece</label>
       <input id="pieceFile" type="file" accept="image/*" required>
+      <div id="editor" hidden>
+        <canvas id="cut" role="img" aria-label="Your piece with the background faded out"></canvas>
+        <p id="cutHint" role="status"></p>
+        <div class="tools" role="group" aria-label="Touch up">
+          <button type="button" data-tool="part" aria-pressed="true">Remove a part</button>
+          <button type="button" data-tool="erase" aria-pressed="false">Eraser</button>
+          <button type="button" data-tool="restore" aria-pressed="false">Bring back</button>
+          <button type="button" id="cutUndo" disabled>Undo</button>
+        </div>
+        <label for="strength">Background removal</label>
+        <div class="scale"><span>Less</span><input id="strength" type="range" min="-100" max="100" value="0"><span>More</span></div>
+      </div>
       <label for="pieceName">Name</label>
       <input id="pieceName" type="text" maxlength="40" required>
       <label for="pieceType">Type</label>
@@ -73,7 +85,7 @@
         <option value="earring">Earring</option>
         <option value="necklace">Necklace</option>
       </select>
-      <label for="pieceWidth">Real width in mm</label>
+      <label for="pieceWidth">Real width of the piece in mm</label>
       <input id="pieceWidth" type="number" min="3" max="300" value="20" required>
       <p id="pieceError" class="error" role="alert"></p>
       <div class="actions">

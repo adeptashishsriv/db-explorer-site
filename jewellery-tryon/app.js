@@ -1,4 +1,5 @@
 import { PIECES } from './pieces.js';
+import { analyse, groups, maskFrom } from './cutout.js';
 
 // The shop's WhatsApp number with country code and no "+", e.g. '91XXXXXXXXXX'.
 // While it is empty, WhatsApp asks the visitor who to send the message to.
@@ -446,61 +447,200 @@ $('save').addEventListener('click', () => {
 
 /* ---------- Adding a real piece ---------- */
 
-// Clears the plain background by spreading in from the edges, then trims to the piece.
-function cutOut(c) {
-  const { width: w, height: h } = c;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  const img = g.getImageData(0, 0, w, h), d = img.data;
-  const corners = [0, w - 1, (h - 1) * w, h * w - 1];
-  const bg = [0, 1, 2].map((k) => corners.reduce((s, i) => s + d[i * 4 + k], 0) / 4);
-  const seen = new Uint8Array(w * h), queue = [];
-  const visit = (i) => {
-    if (seen[i]) return;
-    seen[i] = 1;
-    const o = i * 4;
-    if (d[o + 3] < 20 || Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]) < 48) queue.push(i);
-  };
-  for (let x = 0; x < w; x++) { visit(x); visit((h - 1) * w + x); }
-  for (let y = 0; y < h; y++) { visit(y * w); visit(y * w + w - 1); }
-  while (queue.length) {
-    const i = queue.pop(), x = i % w;
-    d[i * 4 + 3] = 0;
-    if (x > 0) visit(i - 1);
-    if (x < w - 1) visit(i + 1);
-    if (i >= w) visit(i - w);
-    if (i < w * (h - 1)) visit(i + w);
-  }
-  let x0 = w, x1 = -1, y0 = h, y1 = -1, kept = 0;
-  for (let i = 0; i < w * h; i++) {
-    if (!d[i * 4 + 3]) continue;
-    const x = i % w, y = (i / w) | 0;
-    kept++;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  }
-  if (kept < w * h * 0.002 || kept > w * h * 0.95) return null;
-  g.putImageData(img, 0, 0);
-  const out = makeCanvas(x1 - x0 + 1, y1 - y0 + 1);
-  out.getContext('2d').drawImage(c, -x0, -y0);
-  return out;
+const CUT_SIDE = 1000;
+const HINTS = {
+  part: 'Tap any leftover part, or a second earring, to remove it. The dashed box is what will be used.',
+  erase: 'Rub over anything that should go.',
+  restore: 'Rub over any jewellery that has faded, to bring it back.',
+};
+const cut = $('cut');
+const cutCtx = cut.getContext('2d');
+let edit; // { photo, info, auto, manual, alpha, box, history }
+let tool = 'part';
+
+function openEditor(photo) {
+  const info = analyse(photo);
+  edit = { photo, info, manual: new Int8Array(info.w * info.h), history: [] };
+  cut.width = info.w;
+  cut.height = info.h;
+  $('strength').value = 0;
+  $('editor').hidden = false;
+  setTool('part');
+  autoCut();
 }
+
+function closeEditor() {
+  edit = undefined;
+  $('editor').hidden = true;
+}
+
+function autoCut() {
+  edit.auto = maskFrom(edit.info, 3 ** ($('strength').value / 100));
+  drawCut();
+}
+
+// Automatic result plus touch-ups, trimmed to what is left.
+function drawCut() {
+  const { photo, info: { w, h }, auto, manual } = edit;
+  const alpha = Uint8ClampedArray.from(auto, (v, i) => (manual[i] < 0 ? 0 : manual[i] > 0 ? 255 : v));
+  let x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (let i = 0; i < alpha.length; i++) {
+    if (alpha[i] < 60) continue;
+    const x = i % w, y = (i / w) | 0;
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  edit.alpha = alpha;
+  edit.box = x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  $('cutUndo').disabled = !edit.history.length;
+
+  cutCtx.clearRect(0, 0, w, h);
+  cutCtx.globalAlpha = 0.14; // the removed background stays faintly visible
+  cutCtx.drawImage(photo, 0, 0);
+  cutCtx.globalAlpha = 1;
+  cutCtx.drawImage(maskedPhoto(), 0, 0);
+  if (edit.box) {
+    const line = Math.max(2, w / 300);
+    cutCtx.strokeStyle = '#a80f4c';
+    cutCtx.lineWidth = line;
+    cutCtx.setLineDash([line * 4, line * 3]);
+    cutCtx.strokeRect(edit.box.x, edit.box.y, edit.box.w, edit.box.h);
+  }
+}
+
+function maskedPhoto() {
+  const { photo, info: { w, h }, alpha } = edit;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d');
+  const img = photo.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+  for (let i = 0; i < alpha.length; i++) img.data[i * 4 + 3] = Math.min(img.data[i * 4 + 3], alpha[i]);
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+function trimmedPiece() {
+  const { x, y, w, h } = edit.box;
+  const c = makeCanvas(w, h);
+  c.getContext('2d').drawImage(maskedPhoto(), -x, -y);
+  return c;
+}
+
+function setTool(name) {
+  tool = name;
+  $('cutHint').textContent = HINTS[name];
+  document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === name)));
+}
+
+let drawPending = false;
+function drawCutSoon() {
+  if (drawPending) return;
+  drawPending = true;
+  requestAnimationFrame(() => { drawPending = false; if (edit) drawCut(); });
+}
+
+const cutPoint = (e) => {
+  const r = cut.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * cut.width, ((e.clientY - r.top) / r.height) * cut.height];
+};
+
+function rub([ax, ay], [bx, by]) {
+  const { w, h } = edit.info;
+  const radius = (14 * cut.width) / cut.getBoundingClientRect().width; // 14 screen pixels
+  const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / (radius / 2)) || 1;
+  const value = tool === 'erase' ? -1 : 1;
+  for (let s = 0; s <= steps; s++) {
+    const cx = ax + ((bx - ax) * s) / steps, cy = ay + ((by - ay) * s) / steps;
+    for (let y = Math.max(0, Math.ceil(cy - radius)); y <= Math.min(h - 1, cy + radius); y++) {
+      for (let x = Math.max(0, Math.ceil(cx - radius)); x <= Math.min(w - 1, cx + radius); x++) {
+        if ((x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2) edit.manual[y * w + x] = value;
+      }
+    }
+  }
+  drawCutSoon();
+}
+
+// Removes the separate part nearest to a tap, within a fingertip.
+function removePart([px, py]) {
+  const { alpha, manual, info: { w, h } } = edit;
+  const { label } = groups(w, h, (i) => alpha[i] > 0);
+  const reach = (16 * cut.width) / cut.getBoundingClientRect().width;
+  let best = reach ** 2, id = -1;
+  for (let y = Math.max(0, Math.ceil(py - reach)); y <= Math.min(h - 1, py + reach); y++) {
+    for (let x = Math.max(0, Math.ceil(px - reach)); x <= Math.min(w - 1, px + reach); x++) {
+      const d = (x - px) ** 2 + (y - py) ** 2;
+      if (label[y * w + x] >= 0 && d <= best) { best = d; id = label[y * w + x]; }
+    }
+  }
+  if (id < 0) return false;
+  for (let i = 0; i < label.length; i++) if (label[i] === id) manual[i] = -1;
+  drawCut();
+  return true;
+}
+
+let rubFrom;
+cut.addEventListener('pointerdown', (e) => {
+  if (!edit || drawPending) return;
+  const before = edit.manual.slice();
+  const p = cutPoint(e);
+  if (tool === 'part') {
+    if (!removePart(p)) return;
+  } else {
+    rubFrom = p;
+    cut.setPointerCapture(e.pointerId);
+    rub(p, p);
+  }
+  edit.history.push(before);
+  if (edit.history.length > 15) edit.history.shift();
+  $('cutUndo').disabled = false;
+});
+cut.addEventListener('pointermove', (e) => {
+  if (!rubFrom || !edit) return;
+  const p = cutPoint(e);
+  rub(rubFrom, p);
+  rubFrom = p;
+});
+for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => { rubFrom = undefined; });
+
+document.querySelector('.tools').addEventListener('click', (e) => { if (e.target.dataset.tool) setTool(e.target.dataset.tool); });
+$('cutUndo').addEventListener('click', () => { edit.manual = edit.history.pop(); drawCut(); });
+let cutPending = false;
+$('strength').addEventListener('input', () => {
+  if (cutPending) return;
+  cutPending = true;
+  requestAnimationFrame(() => { cutPending = false; if (edit) autoCut(); });
+});
+
+let pieceTurn = 0;
+$('pieceFile').addEventListener('change', async (e) => {
+  const turn = ++pieceTurn;
+  closeEditor();
+  $('pieceError').textContent = '';
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const photo = shrink(await loadImage(file), CUT_SIDE);
+    if (turn !== pieceTurn) return;
+    openEditor(photo);
+    if (!edit.box) $('pieceError').textContent = 'No jewellery stood out from the background. Move the slider to Less, or use a surface in a different colour.';
+  } catch {
+    if (turn === pieceTurn) $('pieceError').textContent = 'That file could not be opened. Try a JPG or PNG photo.';
+  }
+});
 
 const dialog = $('pieceDialog');
 $('addPiece').addEventListener('click', () => { $('pieceError').textContent = ''; dialog.showModal(); });
 $('pieceCancel').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => { pieceTurn++; closeEditor(); $('pieceForm').reset(); });
 $('pieceType').addEventListener('change', (e) => { $('pieceWidth').value = e.target.value === 'earring' ? 20 : 112; });
-$('pieceForm').addEventListener('submit', async (e) => {
+$('pieceForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  let image;
-  try {
-    image = cutOut(shrink(await loadImage($('pieceFile').files[0]), 900));
-  } catch {
-    $('pieceError').textContent = 'That file could not be opened. Try a JPG or PNG photo.';
+  if (!edit?.box) {
+    $('pieceError').textContent = edit ? 'Nothing is left of the piece. Use Undo, Bring back or the slider.' : 'Choose a photo that can be opened first.';
     return;
   }
-  if (!image) {
-    $('pieceError').textContent = 'The piece could not be separated from its background. Try plain white paper and even light.';
-    return;
-  }
+  const image = trimmedPiece();
   const w = Number($('pieceWidth').value);
   const type = $('pieceType').value;
   const piece = { id: `own-${Date.now()}`, type, name: $('pieceName').value.trim() || 'My piece', detail: `Your piece, ${w} mm wide`, w, h: (w * image.height) / image.width, image };
@@ -509,7 +649,6 @@ $('pieceForm').addEventListener('submit', async (e) => {
   setHidden(false);
   drawGrid();
   refresh();
-  e.target.reset();
   dialog.close();
 });
 
