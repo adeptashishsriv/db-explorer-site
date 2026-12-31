@@ -20,8 +20,8 @@ service cloud.firestore {
       // Anyone (including unauthenticated visitors) can read published posts
       allow read: if true;
 
-      // Any authenticated user can create a new post
-      allow create: if request.auth != null;
+      // Only the designated admin can create posts
+      allow create: if isSiteAdmin();
 
       // Only the designated admin OR the post's own author can update
       allow update: if request.auth != null

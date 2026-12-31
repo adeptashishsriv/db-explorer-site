@@ -129,7 +129,9 @@ test('a shop that does not exist reads as missing', async () => {
   assert.equal((await call(null, 'GET', 'tryonShops/nobody')).status, 404);
 });
 
-test('the blog keeps its rules', async () => {
+test('only the site owner creates blog posts, and everyone reads them', async () => {
+  for (const who of [null, STRANGER, SOMESWAR, login('adeptashish@gmail.com', false)]) await denied(who, 'PATCH', 'posts/new', { title: 'x' });
+  await allowed(ADMIN, 'PATCH', 'posts/new', { title: 'x' });
   await allowed('owner', 'PATCH', 'posts/p', { title: 'x', authorUid: 'someone' });
   await allowed(null, 'GET', 'posts/p');
   await denied(null, 'PATCH', 'posts/p', { title: 'y' }, ['title']);
