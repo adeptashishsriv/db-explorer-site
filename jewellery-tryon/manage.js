@@ -148,6 +148,8 @@ async function enter(user) {
   }
   show('loading');
   try {
+    // After confirming the email, a page refresh can keep an old token that still says it is not confirmed.
+    if (!(await user.getIdTokenResult()).claims.email_verified) await user.getIdToken(true);
     if (SHOP === undefined) {
       const list = await store.listShops();
       if (now !== turn) return;
