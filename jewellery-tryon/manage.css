@@ -1,0 +1,48 @@
+/* Manage page for jewellers. Buttons, fields and dialogs come from style.css. */
+body.manage { display: block; height: auto; min-height: 100dvh; overflow: auto; background: var(--wash); }
+.manage header { background: #fff; flex-wrap: nowrap; }
+.manage header h1 { flex: 0 1 auto; font-size: 24px; overflow-wrap: anywhere; }
+.manage header button { margin: 0; }
+#who { margin-left: auto; color: var(--soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.manage main { display: block; max-width: 1080px; margin: 0 auto; padding: 24px; }
+.manage h2 { font-size: 20px; }
+.narrow { max-width: 420px; margin: 5vh auto 0; padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.narrow > p { margin: 8px 0; }
+.manage label, .manage legend { display: block; margin-top: 14px; padding: 0; font-size: 15px; font-weight: 600; }
+.manage input:not([type=checkbox], [type=range]), .manage select { width: 100%; min-height: 40px; margin-top: 4px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: inherit; font-size: 16px; }
+.wide { width: 100%; margin-top: 14px; min-height: 42px; }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.links button, .item .link { background: none; }
+.hint { margin-top: 2px; color: var(--soft); font-size: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: end; }
+fieldset { margin: 0; padding: 0; border: 0; }
+.stones { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); margin-top: 4px; }
+.manage .stones label { display: flex; gap: 8px; align-items: center; min-height: 36px; margin: 0; font-weight: 400; }
+.stones input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--rani); }
+dialog .actions { margin-top: 18px; }
+.share { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.share div { flex: 1 1 320px; }
+.share a { color: var(--rani); overflow-wrap: anywhere; }
+.bar { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 28px 0 12px; }
+#admin .bar { margin-top: 0; }
+.banner { margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: #fff3cd; color: #5c4300; }
+#notice:not(:empty), #adminNotice:not(:empty) { margin-bottom: 12px; }
+#pieces, #shops { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+#pieces:empty, #shops:empty { display: none; }
+.item { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 16px; }
+.item + .item { border-top: 1px solid var(--line); }
+.item canvas { flex: none; width: 64px; height: 64px; }
+.item > div { flex: 1 1 200px; overflow-wrap: anywhere; }
+.item b, .item span { display: block; }
+.item span { color: var(--soft); font-size: 14px; }
+.item .price { flex: 0 0 110px; color: var(--ink); text-align: right; }
+.item .buttons { flex: none; display: flex; gap: 8px; }
+.item .off { color: #b00020; }
+@media (max-width: 760px) {
+  .manage header { gap: 12px; }
+  #who { display: none; }
+  #signOut { margin-left: auto; }
+  .manage main { padding: 16px; }
+  .item > div { flex: 1 1 calc(100% - 90px); }
+  .item .price { flex: 1 1 auto; text-align: left; }
+}

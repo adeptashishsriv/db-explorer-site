@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manage your catalogue</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a80f4c'/%3E%3Ccircle cx='16' cy='9' r='4' fill='%23ffc23d'/%3E%3Cpath d='M7 23a9 9 0 0 1 18 0z' fill='%23ffc23d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+  <script src="/jewellery-tryon/route.js?v=1"></script>
+  <link rel="stylesheet" href="/jewellery-tryon/style.css?v=5">
+  <link rel="stylesheet" href="/jewellery-tryon/manage.css?v=1">
+</head>
+<body class="manage">
+  <header>
+    <h1 id="title">Manage your catalogue</h1>
+    <p id="who"></p>
+    <button id="signOut" type="button" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <section id="loading" class="narrow"><p role="status">Loading…</p></section>
+
+    <section id="problem" class="narrow" hidden>
+      <h2 id="problemTitle"></h2>
+      <p id="problemText" role="alert"></p>
+    </section>
+
+    <section id="login" class="narrow" hidden>
+      <h2 id="loginTitle">Sign in</h2>
+      <p id="loginNote">Only you can change your catalogue.</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p id="loginError" class="error" role="alert"></p>
+        <p id="loginInfo" role="status"></p>
+        <button id="loginButton" class="btn wide" type="submit">Sign in</button>
+      </form>
+      <button id="google" class="wide" type="button">Continue with Google</button>
+      <p class="links">
+        <button id="switchMode" type="button" class="link">First time here? Create your password</button>
+        <button id="forgot" type="button" class="link">Forgot password</button>
+      </p>
+    </section>
+
+    <section id="verify" class="narrow" hidden>
+      <h2>Confirm your email</h2>
+      <p>We sent a link to <b id="verifyEmail"></b>. Open it, then come back here. Check the spam folder if you can't see it.</p>
+      <p id="verifyInfo" role="status"></p>
+      <div class="actions">
+        <button id="verified" class="btn" type="button">I have confirmed it</button>
+        <button id="resend" type="button">Send the link again</button>
+      </div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div id="paused" class="banner" hidden>This shop is switched off, so customers cannot see it and changes cannot be saved. Please contact us to switch it on.</div>
+      <div class="share">
+        <div>
+          <h2>Your page for customers</h2>
+          <a id="shopLink" target="_blank" rel="noopener"></a>
+        </div>
+        <button id="copy" type="button">Copy link</button>
+        <button id="settings" type="button">Shop details</button>
+      </div>
+      <div class="bar">
+        <h2 id="pieceCount">Your pieces</h2>
+        <button id="add" class="btn" type="button">Add a piece</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <ul id="pieces"></ul>
+    </section>
+
+    <section id="admin" hidden>
+      <div class="bar">
+        <h2>Jewellers</h2>
+        <button id="addShop" class="btn" type="button">Add a jeweller</button>
+      </div>
+      <p id="adminNotice" role="status"></p>
+      <ul id="shops"></ul>
+    </section>
+  </main>
+
+  <dialog id="pieceDialog" aria-labelledby="pieceTitle">
+    <form id="pieceForm">
+      <h2 id="pieceTitle">Add a piece</h2>
+      <label for="pieceFile" id="pieceFileLabel">Photo of the piece</label>
+      <p class="hint">One piece, laid flat, photographed from straight above on a plain surface of a different colour. For earrings, photograph a single earring. The background is removed for you.</p>
+      <input id="pieceFile" type="file" accept="image/*">
+      <div id="editor" hidden></div>
+      <label for="pieceName">Name</label>
+      <input id="pieceName" type="text" maxlength="60" required>
+      <div class="pair">
+        <div>
+          <label for="pieceKind">Type</label>
+          <select id="pieceKind"></select>
+        </div>
+        <div>
+          <label for="pieceWidth">Real width in mm</label>
+          <input id="pieceWidth" type="number" min="2" max="300" step="0.1" required>
+        </div>
+      </div>
+      <p class="hint">The width sets how large the piece looks on a face, so please measure it.</p>
+      <div class="pair">
+        <div>
+          <label for="pieceWeight">Weight in grams (optional)</label>
+          <input id="pieceWeight" type="number" min="0.01" max="9999" step="0.01">
+        </div>
+        <div>
+          <label for="piecePrice">Price in ₹ (optional)</label>
+          <input id="piecePrice" type="number" min="1" max="999999999" step="1">
+        </div>
+      </div>
+      <label for="pieceMetal">Metal</label>
+      <select id="pieceMetal"></select>
+      <fieldset>
+        <legend>Stones</legend>
+        <div id="pieceStones" class="stones"></div>
+      </fieldset>
+      <p id="pieceError" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="pieceSave" class="btn" type="submit">Save</button>
+        <button type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle"></h2>
+    <p>The piece and its picture are removed for good.</p>
+    <p id="deleteError" class="error" role="alert"></p>
+    <div class="actions">
+      <button id="deleteYes" class="btn" type="button">Delete</button>
+      <button type="button" data-close>Keep it</button>
+    </div>
+  </dialog>
+
+  <dialog id="shopDialog" aria-labelledby="shopTitle">
+    <form id="shopForm">
+      <h2 id="shopTitle"></h2>
+      <label for="shopName">Shop name</label>
+      <input id="shopName" type="text" maxlength="60" required>
+      <div id="slugField">
+        <label for="shopSlug">Page address</label>
+        <p class="hint">Small letters, numbers and hyphens. It cannot be changed later.</p>
+        <input id="shopSlug" type="text" maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocapitalize="none">
+      </div>
+      <label for="shopWhatsapp">WhatsApp number (optional)</label>
+      <p class="hint">With country code, for example 91 98765 43210. Customers' questions go here.</p>
+      <input id="shopWhatsapp" type="tel">
+      <div id="emailsField">
+        <label for="shopEmails">Emails that can sign in</label>
+        <p class="hint">Separate several with commas.</p>
+        <input id="shopEmails" type="text" autocapitalize="none">
+      </div>
+      <p id="shopError" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="shopSave" class="btn" type="submit">Save</button>
+        <button type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/jewellery-tryon/manage.js?v=1"></script>
+</body>
+</html>

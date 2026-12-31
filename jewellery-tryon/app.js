@@ -1,9 +1,13 @@
 import { PIECES } from './pieces.js?v=3';
-import { analyse, groups, maskFrom } from './cutout.js?v=2';
+import { closeEditor, loadImage, makeCanvas, pictureProblem, shrink, trimmedPiece } from './editor.js?v=1';
+
+// A jeweller's shop, or undefined for the sample catalogue. See route.js.
+const SHOP = window.TRYON.shop;
+let shops; // shops.js, loaded only for a jeweller's shop
 
 // The shop's WhatsApp number with country code and no "+", e.g. '91XXXXXXXXXX'.
-// While it is empty, WhatsApp asks the visitor who to send the message to.
-const SHOP_WHATSAPP = '';
+// A jeweller's shop brings its own. While it is empty, WhatsApp asks the visitor who to send the message to.
+let shopWhatsapp = '';
 
 const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -14,13 +18,13 @@ const MAX_SIDE = 1400; // size of the picture shown
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const ctx = stage.getContext('2d');
-const pieces = [...PIECES];
+let pieces = SHOP === undefined ? [...PIECES] : [];
 const TYPES = ['earring', 'necklace', 'nose'];
 
 const state = {
   base: null, // canvas holding the photo or the sample figure
   fit: null, // where the ears and neck are
-  worn: { earring: 'jhumka', necklace: 'kundan-choker', nose: null },
+  worn: SHOP === undefined ? { earring: 'jhumka', necklace: 'kundan-choker', nose: null } : { earring: null, necklace: null, nose: null },
   adjust: null,
   part: 'earring', // the piece the size slider changes
   noseSide: 'right', // as seen in the picture; usually the wearer's own left
@@ -43,18 +47,11 @@ function say(text, briefly = false) {
   if (briefly) sayTimer = setTimeout(() => { $('status').textContent = ''; }, 5000);
 }
 
-function makeCanvas(w, h) {
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  return c;
-}
-
 /* ---------- Sample model ---------- */
 
 // An AI-generated portrait, not a real person. The points are measured on the picture itself.
-const MODEL_PHOTO = 'model.webp?v=1';
-const MODEL_SKIN = 'model-skin.webp?v=1'; // white where the skin is
+const MODEL_PHOTO = `${window.TRYON.base}model.webp?v=1`;
+const MODEL_SKIN = `${window.TRYON.base}model-skin.webp?v=1`; // white where the skin is
 const sampleModel = () => ({
   base: makeCanvas(1106, 2000),
   fit: {
@@ -188,24 +185,6 @@ function cropToBust(base, fit) {
   out.getContext('2d').drawImage(base, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
   const shift = ([x, y]) => [(x - x0) * k, (y - y0) * k];
   return { base: out, fit: { ...fit, mm: mm * k, left: shift(fit.left), right: shift(fit.right), neck: shift(fit.neck), nose: { left: shift(fit.nose.left), right: shift(fit.nose.right) } } };
-}
-
-function loadImage(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
-    img.src = url;
-  });
-}
-
-function shrink(img, max) {
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  const k = Math.min(1, max / Math.max(w, h));
-  const c = makeCanvas(w * k, h * k);
-  c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
-  return c;
 }
 
 let photoTurn = 0;
@@ -456,9 +435,9 @@ function thumbnail(piece) {
 }
 
 const SORTS = {
-  low: (a, b) => a.price - b.price,
-  high: (a, b) => b.price - a.price,
-  light: (a, b) => a.weight - b.weight,
+  low: ['price', 1],
+  high: ['price', -1],
+  light: ['weight', 1],
 };
 
 function matching() {
@@ -470,9 +449,12 @@ function matching() {
       && p.detail.includes(metal) && p.detail.includes(stone)
       && words.every((word) => text.includes(word));
   });
-  const order = SORTS[$('sort').value];
-  // Pieces a visitor added have no price or weight, so they stay in front.
-  return order ? [...found.filter((p) => !p.price), ...found.filter((p) => p.price).sort(order)] : found;
+  if (!$('sort').value) return found;
+  const [key, way] = SORTS[$('sort').value];
+  const sorted = found.filter((p) => p[key]).sort((a, b) => (a[key] - b[key]) * way);
+  const rest = found.filter((p) => !p[key]);
+  // Without a price or weight: a visitor's own pieces stay in front, a shop's go last.
+  return SHOP === undefined ? [...rest, ...sorted] : [...sorted, ...rest];
 }
 
 function element(tag, text, cls) {
@@ -491,10 +473,11 @@ function drawGrid() {
     b.dataset.id = p.id;
     const foot = element('span', '', 'foot');
     foot.append(element('span', p.price ? rupees(p.price) : '', 'price'), element('span', '', 'state'));
-    b.append(p.thumb ??= thumbnail(p), element('b', p.name), element('span', p.weight ? `${p.detail}, ${p.weight} g` : p.detail, 'detail'), foot);
+    b.append(p.thumb ??= thumbnail(p), element('b', p.name), element('span', [p.detail, p.weight && `${p.weight} g`].filter(Boolean).join(', '), 'detail'), foot);
     return b;
   });
-  if (!found.length) {
+  if (!pieces.length) $('count').textContent = 'This catalogue has no pieces yet. Please check back soon.';
+  else if (!found.length) {
     const clear = element('button', 'Clear search and filters');
     clear.type = 'button';
     clear.addEventListener('click', () => { clearFilters(); $('search').focus(); });
@@ -542,7 +525,7 @@ function refresh() {
   const text = worn.length
     ? `Hello, I tried on ${names} on ${location.host}${location.pathname}. Can you tell me more?`
     : 'Hello, I have a question about your jewellery.';
-  $('ask').href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  $('ask').href = `https://wa.me/${shopWhatsapp}?text=${encodeURIComponent(text)}`;
   render();
 }
 
@@ -560,6 +543,7 @@ $('grid').addEventListener('click', (e) => {
   setHidden(false);
   showPart(type);
   refresh();
+  loadPicture(pieceOf(type));
   if (type === 'nose' && state.worn.nose && state.view !== 'nose') say('Tap Nose above the picture for a closer look.', true);
 });
 
@@ -616,199 +600,15 @@ $('save').addEventListener('click', () => {
 
 /* ---------- Adding a real piece ---------- */
 
-const CUT_SIDE = 1000;
-const HINTS = {
-  part: 'Tap any leftover part, or a second earring, to remove it. The dashed box is what will be used.',
-  erase: 'Rub over anything that should go.',
-  restore: 'Rub over any jewellery that has faded, to bring it back.',
-};
-const cut = $('cut');
-const cutCtx = cut.getContext('2d');
-let edit; // { photo, info, auto, manual, alpha, box, history }
-let tool = 'part';
-
-function openEditor(photo) {
-  const info = analyse(photo);
-  edit = { photo, info, manual: new Int8Array(info.w * info.h), history: [] };
-  cut.width = info.w;
-  cut.height = info.h;
-  $('strength').value = 0;
-  $('editor').hidden = false;
-  setTool('part');
-  autoCut();
-}
-
-function closeEditor() {
-  edit = undefined;
-  $('editor').hidden = true;
-}
-
-function autoCut() {
-  edit.auto = maskFrom(edit.info, 3 ** ($('strength').value / 100));
-  drawCut();
-}
-
-// Automatic result plus touch-ups, trimmed to what is left.
-function drawCut() {
-  const { photo, info: { w, h }, auto, manual } = edit;
-  const alpha = Uint8ClampedArray.from(auto, (v, i) => (manual[i] < 0 ? 0 : manual[i] > 0 ? 255 : v));
-  let x0 = w, x1 = -1, y0 = h, y1 = -1;
-  for (let i = 0; i < alpha.length; i++) {
-    if (alpha[i] < 60) continue;
-    const x = i % w, y = (i / w) | 0;
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-  }
-  edit.alpha = alpha;
-  edit.box = x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
-  $('cutUndo').disabled = !edit.history.length;
-
-  cutCtx.clearRect(0, 0, w, h);
-  cutCtx.globalAlpha = 0.14; // the removed background stays faintly visible
-  cutCtx.drawImage(photo, 0, 0);
-  cutCtx.globalAlpha = 1;
-  cutCtx.drawImage(maskedPhoto(), 0, 0);
-  if (edit.box) {
-    const line = Math.max(2, w / 300);
-    cutCtx.strokeStyle = '#a80f4c';
-    cutCtx.lineWidth = line;
-    cutCtx.setLineDash([line * 4, line * 3]);
-    cutCtx.strokeRect(edit.box.x, edit.box.y, edit.box.w, edit.box.h);
-  }
-}
-
-function maskedPhoto() {
-  const { photo, info: { w, h }, alpha } = edit;
-  const c = makeCanvas(w, h);
-  const g = c.getContext('2d');
-  const img = photo.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
-  for (let i = 0; i < alpha.length; i++) img.data[i * 4 + 3] = Math.min(img.data[i * 4 + 3], alpha[i]);
-  g.putImageData(img, 0, 0);
-  return c;
-}
-
-function trimmedPiece() {
-  const { x, y, w, h } = edit.box;
-  const c = makeCanvas(w, h);
-  c.getContext('2d').drawImage(maskedPhoto(), -x, -y);
-  return c;
-}
-
-function setTool(name) {
-  tool = name;
-  $('cutHint').textContent = HINTS[name];
-  document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === name)));
-}
-
-let drawPending = false;
-function drawCutSoon() {
-  if (drawPending) return;
-  drawPending = true;
-  requestAnimationFrame(() => { drawPending = false; if (edit) drawCut(); });
-}
-
-const cutPoint = (e) => {
-  const r = cut.getBoundingClientRect();
-  return [((e.clientX - r.left) / r.width) * cut.width, ((e.clientY - r.top) / r.height) * cut.height];
-};
-
-function rub([ax, ay], [bx, by]) {
-  const { w, h } = edit.info;
-  const radius = (14 * cut.width) / cut.getBoundingClientRect().width; // 14 screen pixels
-  const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / (radius / 2)) || 1;
-  const value = tool === 'erase' ? -1 : 1;
-  for (let s = 0; s <= steps; s++) {
-    const cx = ax + ((bx - ax) * s) / steps, cy = ay + ((by - ay) * s) / steps;
-    for (let y = Math.max(0, Math.ceil(cy - radius)); y <= Math.min(h - 1, cy + radius); y++) {
-      for (let x = Math.max(0, Math.ceil(cx - radius)); x <= Math.min(w - 1, cx + radius); x++) {
-        if ((x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2) edit.manual[y * w + x] = value;
-      }
-    }
-  }
-  drawCutSoon();
-}
-
-// Removes the separate part nearest to a tap, within a fingertip.
-function removePart([px, py]) {
-  const { alpha, manual, info: { w, h } } = edit;
-  const { label } = groups(w, h, (i) => alpha[i] > 0);
-  const reach = (16 * cut.width) / cut.getBoundingClientRect().width;
-  let best = reach ** 2, id = -1;
-  for (let y = Math.max(0, Math.ceil(py - reach)); y <= Math.min(h - 1, py + reach); y++) {
-    for (let x = Math.max(0, Math.ceil(px - reach)); x <= Math.min(w - 1, px + reach); x++) {
-      const d = (x - px) ** 2 + (y - py) ** 2;
-      if (label[y * w + x] >= 0 && d <= best) { best = d; id = label[y * w + x]; }
-    }
-  }
-  if (id < 0) return false;
-  for (let i = 0; i < label.length; i++) if (label[i] === id) manual[i] = -1;
-  drawCut();
-  return true;
-}
-
-let rubFrom;
-cut.addEventListener('pointerdown', (e) => {
-  if (!edit || drawPending) return;
-  const before = edit.manual.slice();
-  const p = cutPoint(e);
-  if (tool === 'part') {
-    if (!removePart(p)) return;
-  } else {
-    rubFrom = p;
-    cut.setPointerCapture(e.pointerId);
-    rub(p, p);
-  }
-  edit.history.push(before);
-  if (edit.history.length > 15) edit.history.shift();
-  $('cutUndo').disabled = false;
-});
-cut.addEventListener('pointermove', (e) => {
-  if (!rubFrom || !edit) return;
-  const p = cutPoint(e);
-  rub(rubFrom, p);
-  rubFrom = p;
-});
-for (const end of ['pointerup', 'pointercancel']) cut.addEventListener(end, () => { rubFrom = undefined; });
-
-document.querySelector('.tools').addEventListener('click', (e) => { if (e.target.dataset.tool) setTool(e.target.dataset.tool); });
-$('cutUndo').addEventListener('click', () => { edit.manual = edit.history.pop(); drawCut(); });
-let cutPending = false;
-$('strength').addEventListener('input', () => {
-  if (cutPending) return;
-  cutPending = true;
-  requestAnimationFrame(() => { cutPending = false; if (edit) autoCut(); });
-});
-
-let pieceTurn = 0;
-$('pieceFile').addEventListener('change', async (e) => {
-  const turn = ++pieceTurn;
-  closeEditor();
-  $('pieceError').textContent = '';
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const photo = shrink(await loadImage(file), CUT_SIDE);
-    if (turn !== pieceTurn) return;
-    openEditor(photo);
-    if (!edit.box) $('pieceError').textContent = 'No jewellery stood out from the background. Move the slider to Less, or use a surface in a different colour.';
-  } catch {
-    if (turn === pieceTurn) $('pieceError').textContent = 'That file could not be opened. Try a JPG or PNG photo.';
-  }
-});
-
 const dialog = $('pieceDialog');
 $('addPiece').addEventListener('click', () => { $('pieceError').textContent = ''; dialog.showModal(); });
 $('pieceCancel').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { pieceTurn++; closeEditor(); $('pieceForm').reset(); });
+dialog.addEventListener('close', () => { closeEditor(); $('pieceForm').reset(); });
 $('pieceType').addEventListener('change', (e) => { $('pieceWidth').value = { earring: 20, necklace: 112, 'nose-ring': 12, 'nose-top': 5 }[e.target.value]; });
 $('pieceForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  if (!edit?.box) {
-    $('pieceError').textContent = edit ? 'Nothing is left of the piece. Use Undo, Bring back or the slider.' : 'Choose a photo that can be opened first.';
-    return;
-  }
+  const problem = pictureProblem();
+  if (problem) { $('pieceError').textContent = problem; return; }
   const image = trimmedPiece();
   const w = Number($('pieceWidth').value);
   const kind = $('pieceType').value;
@@ -824,10 +624,77 @@ $('pieceForm').addEventListener('submit', (e) => {
   dialog.close();
 });
 
+/* ---------- A jeweller's shop ---------- */
+
+// Catalogue entries come with a small picture; the sharp one is fetched when a piece is tried on.
+async function loadPicture(piece) {
+  if (SHOP === undefined || !piece || piece.sharp) return;
+  piece.sharp = true;
+  try {
+    piece.image = await shops.readPicture(SHOP, piece.id);
+    if (Object.values(state.worn).includes(piece.id)) refresh();
+  } catch (err) {
+    console.error(err);
+    piece.sharp = false; // keep the small picture and try again next time
+  }
+}
+
+function shopPiece({ id, name, kind, metal, stones, weight, price, widthMm: w, ratio, image }) {
+  const h = w * ratio;
+  return { id, type: shops.KINDS[kind].type, name, detail: [metal, ...stones.map((s) => s.toLowerCase())].filter(Boolean).join(', '), metal, stones, weight, price, w, h, image, top: kind === 'nose-top' ? -h / 2 : 0 };
+}
+
+function choices(select, values) {
+  select.length = 1; // the "Any" entry
+  for (const value of [...new Set(values)].filter(Boolean).sort()) select.add(new Option(value, select === $('stone') ? value.toLowerCase() : value));
+  select.hidden = select.length < 3; // nothing to choose between
+}
+
+function closedShop(title, text) {
+  $('shopName').textContent = title;
+  document.title = title;
+  const box = element('section', '', 'closed');
+  box.append(element('h2', title), element('p', text));
+  for (const part of document.querySelector('main').children) part.hidden = true;
+  document.querySelector('main').append(box);
+  document.querySelector('.search').hidden = true;
+}
+
+async function openShop() {
+  $('count').textContent = 'Loading the catalogue…';
+  let shop, found;
+  try {
+    shops = await import('./shops.js?v=1');
+    shop = await shops.readShop(SHOP);
+    if (!shop) {
+      closedShop('Shop not available', 'There is no open catalogue at this address. Please check the link with your jeweller.');
+      return;
+    }
+    $('shopName').textContent = shop.name;
+    document.title = `${shop.name}: try on jewellery`;
+    document.querySelector('link[rel=canonical]').href = location.origin + location.pathname;
+    shopWhatsapp = shop.whatsapp;
+    found = await shops.readPieces(SHOP);
+  } catch (err) {
+    console.error(err);
+    closedShop('The catalogue did not load', 'Please check your internet connection and reload the page.');
+    return;
+  }
+  pieces = found.map(shopPiece);
+  choices($('metal'), pieces.map((p) => p.metal));
+  choices($('stone'), pieces.flatMap((p) => p.stones));
+  for (const type of TYPES) document.querySelector(`[data-filter=${type}]`).hidden = !pieces.some((p) => p.type === type);
+  for (const type of ['earring', 'necklace']) state.worn[type] = pieces.find((p) => p.type === type)?.id ?? null;
+  drawGrid();
+  refresh();
+  TYPES.map(pieceOf).forEach(loadPicture);
+}
+
 /* ---------- Start ---------- */
 
 Object.assign(state, sampleModel(), { adjust: freshAdjust() });
 showPart();
-drawGrid();
+if (SHOP === undefined) drawGrid();
+else openShop();
 refresh();
 showSampleModel();

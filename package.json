@@ -9,6 +9,8 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
     "test": "node --test tests/site.test.mjs",
+    "test:tryon": "node scripts/tryon-local.mjs --test",
+    "tryon": "node scripts/tryon-local.mjs",
     "check:links": "node scripts/check-links.mjs",
     "serve": "node scripts/serve.mjs",
     "update:countries": "node scripts/update-satellite-countries.mjs"
