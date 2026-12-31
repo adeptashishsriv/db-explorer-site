@@ -44,6 +44,12 @@ header button { margin-left: auto; flex: none; }
 .search input { width: 100%; height: var(--tap); padding: 0 12px 0 38px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: var(--text); background: #fff; color: inherit; }
 .search input::placeholder { color: var(--soft); opacity: 1; }
 
+/* A jeweller's shop: its name replaces the sample one once loaded, and only the jeweller adds pieces. */
+.shop header h1 { flex: 0 1 auto; min-height: 28px; font-size: 26px; overflow-wrap: anywhere; }
+.shop #addPiece, .shop .sample { display: none; }
+.closed { grid-column: 1 / -1; padding: 64px 24px; text-align: center; }
+.closed p { margin-top: 8px; color: var(--soft); }
+
 /* Try-on */
 .tryon { display: flex; flex-direction: column; background: #fff; container: tryon / inline-size; }
 .stage { position: relative; flex: 1 0 200px; container-type: size; display: grid; place-items: center; overflow: hidden; background: #dfe2e7; }

@@ -70,11 +70,39 @@ Orbits are downloaded from [CelesTrak](https://celestrak.org) by each visitor an
 - `model.webp`: the sample model, an AI-generated portrait (Meta AI). Its ear, nose and neck points are in `app.js`; measure them again if the picture changes
 - `model-skin.webp`: marks the model's skin for the skin tone bar; it must match `model.webp`
 - `cutout.js`: removes the background from a photo of a piece
-- `app.js`: photo, face detection, placement, zoomed views, catalogue search and filters. Set `SHOP_WHATSAPP` near the top to the shop's number.
+- `editor.js`: the touch-up tools around `cutout.js`
+- `app.js`: photo, face detection, placement, zoomed views, catalogue search and filters. `shopWhatsapp` near the top is the demo's number.
 
-Cloudflare caches scripts and styles for 4 hours. After changing any of these files, raise the `?v=` number in `index.html` and at the top of `app.js`.
+Cloudflare caches scripts and styles for 4 hours. After changing any of these files, raise its `?v=` number wherever it is used: `index.html`, `manage.html`, and the imports in `app.js`, `manage.js` and `editor.js`.
 
 Photos are processed in the visitor's browser with MediaPipe Face Landmarker, loaded from jsDelivr and Google, and are never uploaded.
+
+## Jewellery try-on for jewellers
+
+The same page as a service: every jeweller has a catalogue and a login of their own.
+
+| Address | Who | What |
+| --- | --- | --- |
+| `/jewellery-tryon/<shop>` | The jeweller's customers | That shop's catalogue on the model or their own photo |
+| `/jewellery-tryon/<shop>/manage` | The jeweller | Sign in; add, edit and delete pieces |
+| `/jewellery-tryon/manage` | Site owner | Add jewellers, change their emails, switch shops on and off |
+
+- `route.js` reads the shop from the address, `shops.js` reads and writes Firestore, `manage.*` is the manage page.
+- Data is in Firestore under `tryonShops/<shop>`; the emails that may sign in are in `tryonAccess/<shop>`. `firestore.rules` keeps shops apart, not the pages. Run `npm run test:tryon` after changing the rules.
+- Pictures are kept in Firestore too (a small one per piece, and a sharp one of up to 800 KB fetched when it is tried on), because Cloud Storage needs a paid plan.
+- Shops have no file on GitHub Pages: `404.html` forwards their addresses. It works, but links get no preview in WhatsApp. Two Cloudflare URL Rewrite rules on `astroadept.com` fix that, keeping the address unchanged:
+  1. `starts_with(http.request.uri.path, "/jewellery-tryon/") and ends_with(http.request.uri.path, "/manage") and http.request.uri.path ne "/jewellery-tryon/manage"`: rewrite the path to `/jewellery-tryon/manage.html`
+  2. `starts_with(http.request.uri.path, "/jewellery-tryon/") and not http.request.uri.path contains "." and not ends_with(http.request.uri.path, "/manage") and http.request.uri.path ne "/jewellery-tryon/"`: rewrite the path to `/jewellery-tryon/`
+
+**Try it on this computer:** `npm run tryon` starts local copies of the login and database with two test shops. On localhost the pages never touch the real data.
+
+**First-time setup**
+
+1. Firebase Console, Authentication, Sign-in method: turn on Email/Password. Google can be on as well.
+2. `firebase deploy --only firestore:rules`. This replaces the live rules, including the blog's, with `firestore.rules`.
+3. Publish the site.
+
+**Add a jeweller:** sign in at `/jewellery-tryon/manage`, choose Add a jeweller, and send them the `/manage` link. They choose "Create your password" (or Google) with the email you entered.
 
 ## Add an AI tool or MCP server
 

@@ -28,6 +28,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700;800&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/site.css">
   <script>document.documentElement.classList.add('js')</script>
+  <script>
+    (function () {
+      var m = /^\/jewellery-tryon\/([a-z0-9-]+)(\/manage)?\/?$/i.exec(location.pathname);
+      if (m) location.replace('/jewellery-tryon/' + (m[2] || m[1] === 'manage' ? 'manage.html' : '') + (m[1] === 'manage' ? '' : '?shop=' + m[1].toLowerCase()));
+    })();
+  </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

@@ -35,5 +35,83 @@ service cloud.firestore {
         && request.auth.token.email == 'adeptashish@gmail.com'
         && request.auth.token.email_verified == true;
     }
+
+    // ---------- Jewellery try-on: one space per shop ----------
+    //
+    // tryonShops/{shop}                 name, WhatsApp number, active; public while active
+    // tryonShops/{shop}/pieces/{piece}  catalogue entry with a small picture; public while active
+    // tryonShops/{shop}/images/{piece}  the full picture; public while active
+    // tryonAccess/{shop}                emails that may manage the shop; never public
+    //
+    // Every rule below looks up access for the shop in the path, so a login for one shop
+    // can do nothing in another.
+
+    function isSiteAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'adeptashish@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isJeweller(shop) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in get(/databases/$(database)/documents/tryonAccess/$(shop)).data.emails;
+    }
+    function isLive(shop) {
+      return get(/databases/$(database)/documents/tryonShops/$(shop)).data.active == true;
+    }
+    function canEdit(shop) {
+      return isSiteAdmin() || (isJeweller(shop) && isLive(shop));
+    }
+    function validShop(d) {
+      return d.keys().hasOnly(['name', 'whatsapp', 'active', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.whatsapp is string && d.whatsapp.matches('^([0-9]{8,15})?$')
+        && d.active is bool && d.createdAt is timestamp;
+    }
+    function validPiece(d) {
+      return d.keys().hasOnly(['name', 'kind', 'metal', 'stones', 'weight', 'price', 'widthMm', 'ratio', 'thumb', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.kind in ['earring', 'necklace', 'nose-ring', 'nose-top']
+        && d.metal is string && d.metal.size() <= 30
+        && d.stones is list && d.stones.size() <= 12
+        && (d.weight == null || (d.weight is number && d.weight > 0 && d.weight < 10000))
+        && (d.price == null || (d.price is number && d.price > 0 && d.price < 1000000000))
+        && d.widthMm is number && d.widthMm >= 2 && d.widthMm <= 300
+        && d.ratio is number && d.ratio > 0 && d.ratio <= 50
+        && d.thumb is bytes && d.thumb.size() <= 100000
+        && d.createdAt is timestamp;
+    }
+
+    match /tryonAccess/{shop} {
+      allow get: if isSiteAdmin()
+        || (request.auth != null && request.auth.token.email_verified == true
+          && resource != null && request.auth.token.email.lower() in resource.data.emails);
+      allow list: if isSiteAdmin();
+      allow create, update: if isSiteAdmin()
+        && request.resource.data.keys().hasOnly(['emails'])
+        && request.resource.data.emails is list && request.resource.data.emails.size() <= 10;
+    }
+
+    match /tryonShops/{shop} {
+      allow get: if resource == null || resource.data.active == true || isSiteAdmin() || isJeweller(shop);
+      allow list: if isSiteAdmin(); // jewellers and visitors cannot see who the other customers are
+      allow create: if isSiteAdmin() && validShop(request.resource.data)
+        && shop.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && shop.size() <= 40 && shop != 'manage';
+      allow update: if validShop(request.resource.data) && (isSiteAdmin()
+        || (canEdit(shop) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'whatsapp'])));
+
+      match /pieces/{piece} {
+        allow read: if isLive(shop) || isSiteAdmin() || isJeweller(shop);
+        allow create, update: if canEdit(shop) && validPiece(request.resource.data);
+        allow delete: if canEdit(shop);
+      }
+      match /images/{piece} {
+        allow get: if isLive(shop) || isSiteAdmin() || isJeweller(shop);
+        allow create, update: if canEdit(shop)
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 800000;
+        allow delete: if canEdit(shop);
+      }
+    }
   }
 }
